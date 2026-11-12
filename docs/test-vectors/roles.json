@@ -1,0 +1,846 @@
+{
+  "about": "can_(role, action, group). Role = Admin|Manager|Member|Sub. managersInvite = the group setting that lets Managers invite/add people. Exactly one Admin per group. leave is not in the table: everyone may leave, except the Admin while others remain (transfer first).",
+  "roles": [
+    "Admin",
+    "Manager",
+    "Member",
+    "Sub"
+  ],
+  "actions": [
+    "view",
+    "add",
+    "addWhenLocked",
+    "editOwn",
+    "editAny",
+    "recordPaymentFor",
+    "invite",
+    "addPeople",
+    "addPlaceholder",
+    "seeScript",
+    "setRole",
+    "removeMember",
+    "setSubAmount",
+    "lock",
+    "closeCycle",
+    "transferAdmin",
+    "profile"
+  ],
+  "cases": [
+    {
+      "role": "Admin",
+      "action": "view",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "view",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "add",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "add",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "addWhenLocked",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "addWhenLocked",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "editOwn",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "editOwn",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "editAny",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "editAny",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "recordPaymentFor",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "recordPaymentFor",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "invite",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "invite",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "addPeople",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "addPeople",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "addPlaceholder",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "addPlaceholder",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "seeScript",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "seeScript",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "setRole",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "setRole",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "removeMember",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "removeMember",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "setSubAmount",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "setSubAmount",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "lock",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "lock",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "closeCycle",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "closeCycle",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "transferAdmin",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "transferAdmin",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "profile",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Admin",
+      "action": "profile",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "view",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "view",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "add",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "add",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "addWhenLocked",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "addWhenLocked",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "editOwn",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "editOwn",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "editAny",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "editAny",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "recordPaymentFor",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "recordPaymentFor",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "invite",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "invite",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "addPeople",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "addPeople",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "addPlaceholder",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "addPlaceholder",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "seeScript",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "seeScript",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "setRole",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "setRole",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "removeMember",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "removeMember",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "setSubAmount",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "setSubAmount",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "lock",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "lock",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "closeCycle",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "closeCycle",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "transferAdmin",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "transferAdmin",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Manager",
+      "action": "profile",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Manager",
+      "action": "profile",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Member",
+      "action": "view",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Member",
+      "action": "view",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Member",
+      "action": "add",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Member",
+      "action": "add",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Member",
+      "action": "addWhenLocked",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "addWhenLocked",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "editOwn",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Member",
+      "action": "editOwn",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Member",
+      "action": "editAny",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "editAny",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "recordPaymentFor",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "recordPaymentFor",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "invite",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "invite",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "addPeople",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "addPeople",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "addPlaceholder",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "addPlaceholder",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "seeScript",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "seeScript",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "setRole",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "setRole",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "removeMember",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "removeMember",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "setSubAmount",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "setSubAmount",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "lock",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "lock",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "closeCycle",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "closeCycle",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "transferAdmin",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "transferAdmin",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Member",
+      "action": "profile",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Member",
+      "action": "profile",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Sub",
+      "action": "view",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Sub",
+      "action": "view",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Sub",
+      "action": "add",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Sub",
+      "action": "add",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Sub",
+      "action": "addWhenLocked",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "addWhenLocked",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "editOwn",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Sub",
+      "action": "editOwn",
+      "managersInvite": true,
+      "allowed": true
+    },
+    {
+      "role": "Sub",
+      "action": "editAny",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "editAny",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "recordPaymentFor",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "recordPaymentFor",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "invite",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "invite",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "addPeople",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "addPeople",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "addPlaceholder",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "addPlaceholder",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "seeScript",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "seeScript",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "setRole",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "setRole",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "removeMember",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "removeMember",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "setSubAmount",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "setSubAmount",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "lock",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "lock",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "closeCycle",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "closeCycle",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "transferAdmin",
+      "managersInvite": false,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "transferAdmin",
+      "managersInvite": true,
+      "allowed": false
+    },
+    {
+      "role": "Sub",
+      "action": "profile",
+      "managersInvite": false,
+      "allowed": true
+    },
+    {
+      "role": "Sub",
+      "action": "profile",
+      "managersInvite": true,
+      "allowed": true
+    }
+  ]
+}

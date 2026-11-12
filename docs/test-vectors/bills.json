@@ -1,0 +1,124 @@
+{
+  "about": "nextDue(repeat, interval, due, anchor) -> next due date or null. anchor: day of month for MONTHLY, MMDD (e.g. 229) for YEARLY, ignored otherwise. The anchor is set from the first due date and never changes, so a bill due on the 31st goes 31 Jan -> 28 Feb -> 31 Mar.",
+  "cases": [
+    {
+      "repeat": "MONTHLY",
+      "interval": 1,
+      "due": "2026-01-31",
+      "anchor": 31,
+      "next": "2026-02-28"
+    },
+    {
+      "repeat": "MONTHLY",
+      "interval": 1,
+      "due": "2026-02-28",
+      "anchor": 31,
+      "next": "2026-03-31"
+    },
+    {
+      "repeat": "MONTHLY",
+      "interval": 1,
+      "due": "2028-01-31",
+      "anchor": 31,
+      "next": "2028-02-29"
+    },
+    {
+      "repeat": "MONTHLY",
+      "interval": 1,
+      "due": "2028-02-29",
+      "anchor": 31,
+      "next": "2028-03-31"
+    },
+    {
+      "repeat": "MONTHLY",
+      "interval": 3,
+      "due": "2026-11-15",
+      "anchor": 15,
+      "next": "2027-02-15"
+    },
+    {
+      "repeat": "MONTHLY",
+      "interval": 1,
+      "due": "2026-12-05",
+      "anchor": 5,
+      "next": "2027-01-05"
+    },
+    {
+      "repeat": "MONTHLY",
+      "interval": 12,
+      "due": "2026-03-10",
+      "anchor": 10,
+      "next": "2027-03-10"
+    },
+    {
+      "repeat": "YEARLY",
+      "interval": 1,
+      "due": "2028-02-29",
+      "anchor": 229,
+      "next": "2029-02-28"
+    },
+    {
+      "repeat": "YEARLY",
+      "interval": 1,
+      "due": "2029-02-28",
+      "anchor": 229,
+      "next": "2030-02-28"
+    },
+    {
+      "repeat": "YEARLY",
+      "interval": 4,
+      "due": "2024-02-29",
+      "anchor": 229,
+      "next": "2028-02-29"
+    },
+    {
+      "repeat": "YEARLY",
+      "interval": 1,
+      "due": "2026-12-31",
+      "anchor": 1231,
+      "next": "2027-12-31"
+    },
+    {
+      "repeat": "WEEKLY",
+      "interval": 1,
+      "due": "2026-02-23",
+      "anchor": "",
+      "next": "2026-03-02"
+    },
+    {
+      "repeat": "WEEKLY",
+      "interval": 2,
+      "due": "2026-12-25",
+      "anchor": "",
+      "next": "2027-01-08"
+    },
+    {
+      "repeat": "DAILY",
+      "interval": 1,
+      "due": "2026-02-28",
+      "anchor": "",
+      "next": "2026-03-01"
+    },
+    {
+      "repeat": "DAILY",
+      "interval": 1,
+      "due": "2028-02-28",
+      "anchor": "",
+      "next": "2028-02-29"
+    },
+    {
+      "repeat": "DAILY",
+      "interval": 30,
+      "due": "2026-12-15",
+      "anchor": "",
+      "next": "2027-01-14"
+    },
+    {
+      "repeat": "NONE",
+      "interval": 1,
+      "due": "2026-02-28",
+      "anchor": "",
+      "next": null
+    }
+  ]
+}

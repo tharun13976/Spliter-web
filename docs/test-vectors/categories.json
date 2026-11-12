@@ -1,0 +1,28 @@
+{
+  "about": "Fixed category list shared by every client (order matters for display). The last two are income categories.",
+  "categories": [
+    "Food",
+    "Groceries",
+    "Milk & newspaper",
+    "Rent",
+    "Electricity",
+    "Water",
+    "Internet & phone",
+    "Transport",
+    "Fuel",
+    "Health",
+    "Shopping",
+    "Entertainment",
+    "Travel",
+    "Education",
+    "EMI & loans",
+    "Insurance",
+    "Other",
+    "Salary",
+    "Other income"
+  ],
+  "income": [
+    "Salary",
+    "Other income"
+  ]
+}

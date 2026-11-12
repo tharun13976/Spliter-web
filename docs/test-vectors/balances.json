@@ -1,0 +1,375 @@
+{
+  "about": "members + txns -> balances (paise) and suggested payments. Payments (kind PAYMENT) count in balances. Order of members is the order of listUsers.",
+  "scenarios": [
+    {
+      "name": "equal dinner",
+      "members": [
+        {
+          "userId": "U1",
+          "name": "Asha",
+          "active": true
+        },
+        {
+          "userId": "U2",
+          "name": "Bala",
+          "active": true
+        },
+        {
+          "userId": "U3",
+          "name": "Chitra",
+          "active": true
+        },
+        {
+          "userId": "U4",
+          "name": "Dev",
+          "active": false
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "date": "2026-01-01",
+          "item": "T1",
+          "amountPaise": 9000,
+          "paidBy": "U1",
+          "splitAmong": [
+            "U1",
+            "U2",
+            "U3"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "kind": "EXPENSE"
+        }
+      ],
+      "expected": {
+        "balances": [
+          {
+            "userId": "U1",
+            "name": "Asha",
+            "paidPaise": 9000,
+            "sharePaise": 3000,
+            "balancePaise": 6000
+          },
+          {
+            "userId": "U2",
+            "name": "Bala",
+            "paidPaise": 0,
+            "sharePaise": 3000,
+            "balancePaise": -3000
+          },
+          {
+            "userId": "U3",
+            "name": "Chitra",
+            "paidPaise": 0,
+            "sharePaise": 3000,
+            "balancePaise": -3000
+          }
+        ],
+        "suggestions": [
+          {
+            "fromId": "U2",
+            "from": "Bala",
+            "toId": "U1",
+            "to": "Asha",
+            "paise": 3000
+          },
+          {
+            "fromId": "U3",
+            "from": "Chitra",
+            "toId": "U1",
+            "to": "Asha",
+            "paise": 3000
+          }
+        ]
+      }
+    },
+    {
+      "name": "mixed splits and a payment",
+      "members": [
+        {
+          "userId": "U1",
+          "name": "Asha",
+          "active": true
+        },
+        {
+          "userId": "U2",
+          "name": "Bala",
+          "active": true
+        },
+        {
+          "userId": "U3",
+          "name": "Chitra",
+          "active": true
+        },
+        {
+          "userId": "U4",
+          "name": "Dev",
+          "active": false
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "date": "2026-01-01",
+          "item": "T1",
+          "amountPaise": 120000,
+          "paidBy": "U1",
+          "splitAmong": [
+            "U1",
+            "U2",
+            "U3"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "kind": "EXPENSE"
+        },
+        {
+          "id": "T2",
+          "date": "2026-01-02",
+          "item": "T2",
+          "amountPaise": 24000,
+          "paidBy": "U2",
+          "splitAmong": [
+            "U2",
+            "U3",
+            "U1"
+          ],
+          "splitType": "EXACT",
+          "splitValues": {
+            "U2": 10000,
+            "U3": 7000,
+            "U1": 7000
+          },
+          "kind": "EXPENSE"
+        },
+        {
+          "id": "T3",
+          "date": "2026-01-03",
+          "item": "T3",
+          "amountPaise": 36000,
+          "paidBy": "U1",
+          "splitAmong": [
+            "U1",
+            "U2",
+            "U3"
+          ],
+          "splitType": "SHARES",
+          "splitValues": {
+            "U1": 2,
+            "U2": 1,
+            "U3": 1
+          },
+          "kind": "EXPENSE"
+        },
+        {
+          "id": "T4",
+          "date": "2026-01-04",
+          "item": "T4",
+          "amountPaise": 9000,
+          "paidBy": "U3",
+          "splitAmong": [
+            "U1",
+            "U2",
+            "U3"
+          ],
+          "splitType": "PERCENT",
+          "splitValues": {
+            "U1": 4000,
+            "U2": 3000,
+            "U3": 3000
+          },
+          "kind": "EXPENSE"
+        },
+        {
+          "id": "T5",
+          "date": "2026-01-05",
+          "item": "T5",
+          "amountPaise": 10000,
+          "paidBy": "U2",
+          "splitAmong": [
+            "U1"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "kind": "PAYMENT"
+        }
+      ],
+      "expected": {
+        "balances": [
+          {
+            "userId": "U1",
+            "name": "Asha",
+            "paidPaise": 156000,
+            "sharePaise": 78600,
+            "balancePaise": 77400
+          },
+          {
+            "userId": "U2",
+            "name": "Bala",
+            "paidPaise": 34000,
+            "sharePaise": 61700,
+            "balancePaise": -27700
+          },
+          {
+            "userId": "U3",
+            "name": "Chitra",
+            "paidPaise": 9000,
+            "sharePaise": 58700,
+            "balancePaise": -49700
+          }
+        ],
+        "suggestions": [
+          {
+            "fromId": "U3",
+            "from": "Chitra",
+            "toId": "U1",
+            "to": "Asha",
+            "paise": 49700
+          },
+          {
+            "fromId": "U2",
+            "from": "Bala",
+            "toId": "U1",
+            "to": "Asha",
+            "paise": 27700
+          }
+        ]
+      }
+    },
+    {
+      "name": "removed member with activity stays listed",
+      "members": [
+        {
+          "userId": "U1",
+          "name": "Asha",
+          "active": true
+        },
+        {
+          "userId": "U2",
+          "name": "Bala",
+          "active": true
+        },
+        {
+          "userId": "U3",
+          "name": "Chitra",
+          "active": true
+        },
+        {
+          "userId": "U4",
+          "name": "Dev",
+          "active": false
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "date": "2026-01-01",
+          "item": "T1",
+          "amountPaise": 5000,
+          "paidBy": "U4",
+          "splitAmong": [
+            "U1",
+            "U4"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "kind": "EXPENSE"
+        }
+      ],
+      "expected": {
+        "balances": [
+          {
+            "userId": "U1",
+            "name": "Asha",
+            "paidPaise": 0,
+            "sharePaise": 2500,
+            "balancePaise": -2500
+          },
+          {
+            "userId": "U2",
+            "name": "Bala",
+            "paidPaise": 0,
+            "sharePaise": 0,
+            "balancePaise": 0
+          },
+          {
+            "userId": "U3",
+            "name": "Chitra",
+            "paidPaise": 0,
+            "sharePaise": 0,
+            "balancePaise": 0
+          },
+          {
+            "userId": "U4",
+            "name": "Dev",
+            "paidPaise": 5000,
+            "sharePaise": 2500,
+            "balancePaise": 2500
+          }
+        ],
+        "suggestions": [
+          {
+            "fromId": "U1",
+            "from": "Asha",
+            "toId": "U4",
+            "to": "Dev",
+            "paise": 2500
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing yet",
+      "members": [
+        {
+          "userId": "U1",
+          "name": "Asha",
+          "active": true
+        },
+        {
+          "userId": "U2",
+          "name": "Bala",
+          "active": true
+        },
+        {
+          "userId": "U3",
+          "name": "Chitra",
+          "active": true
+        },
+        {
+          "userId": "U4",
+          "name": "Dev",
+          "active": false
+        }
+      ],
+      "txns": [],
+      "expected": {
+        "balances": [
+          {
+            "userId": "U1",
+            "name": "Asha",
+            "paidPaise": 0,
+            "sharePaise": 0,
+            "balancePaise": 0
+          },
+          {
+            "userId": "U2",
+            "name": "Bala",
+            "paidPaise": 0,
+            "sharePaise": 0,
+            "balancePaise": 0
+          },
+          {
+            "userId": "U3",
+            "name": "Chitra",
+            "paidPaise": 0,
+            "sharePaise": 0,
+            "balancePaise": 0
+          }
+        ],
+        "suggestions": []
+      }
+    }
+  ]
+}

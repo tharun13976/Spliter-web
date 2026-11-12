@@ -1,0 +1,123 @@
+{
+  "about": "AES-256-GCM, key = PBKDF2-HMAC-SHA256(utf8 passphrase, 16-byte salt, 210000, 32 bytes), 12-byte IV, header text is the additional authenticated data. File = HEADER \":\" base64(salt || iv || ciphertext || 16-byte tag). SPLITER2 has no tokens for account groups and lists the accounts (sheet URL + username) to sign in to; no passwords. SPLITER3 (current) adds per-membership role and personal flag plus the theme; it never holds passwords, sessions or consent.",
+  "passphrase": "correct horse battery",
+  "cases": [
+    {
+      "name": "SPLITER1 (legacy, tokens)",
+      "text": "SPLITER1:ABEiM0RVZneImaq7zN3u/wECAwQFBgcICQoLDHgzz6yzwoQLiCWxvb8ZDsFLIvzWiuOT5sq2d1JTG0kqQfdktS0CdUIPHK77CK3wClnKl2es+GMVwoVY9b5ylvjhcQZ6YN6L6FmcpsZ5nh2CQJAU202Cr3rlXYCF5DssiYEbwCavC0vL+E3cCUQWNQ38co4PXSBZpJ/aS/uGEpD7oLN8qZmvZD1BevTfJlDVsM9nOA5wlnuD671+ai3y62O4dlGHssmdeEUQ1/9X8L6BOWIIwD1l8AnTlmf0FzTJNIGBxNMn5LrJUdsYxjOymvGp0/Mr+ZoBb66F6mJ2/xb20ES9GjB3bXKBioOb+Y7qhgdQZd7lja8JMaVbMOrd4OtddbOF73d+wXMStQ2GH0K5hSESqWXWbsLWgcmLlqTwSSc26KadoThc25656prt3iU6syqCAtVpdaNOZ8kxo3Pj42mpQ2fiBJP69c+8NtYmKZ1f4u1yeJvTbgcADDXX+FtRHe03qg7KDcOath3fT8UcCxK8B1ZbECV77croHdg0EGL5XkwmsWRIpggrhrs0wIIUeEi+2T3NV8sucQ3Y1KRPT+fQOs08II7NfTbUO2QE",
+      "plain": {
+        "v": 1,
+        "exportedAt": 1700000000000,
+        "activeUserId": "U2",
+        "memberships": [
+          {
+            "userId": "U1",
+            "token": "tok-one",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU1",
+            "groupName": "Goa Trip",
+            "inviteCode": "ABC234",
+            "isAdmin": true
+          },
+          {
+            "userId": "U2",
+            "token": "tok-two",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU2",
+            "groupName": "Flat",
+            "inviteCode": "ABC234",
+            "isAdmin": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "SPLITER2 (accounts)",
+      "text": "SPLITER2:/+7dzLuqmYh3ZlVEMyIRAKChoqOkpaanqKmqq0SV1+HzUArCEFaH71iYdY/tdJbzFE3WZ9G8jtFS/J7bDBEZbL0i2/k6Dwh6F7vXm6/5tMZajafB2Ss/vQTsCsuT1mQfPqM6G2yIVHLTFsueEpHbYokQ5Tjs6yzL67bRsBR7OmOZ+sxiiJ9U/aRMNHrPyzEqiSr4XAH1L3xbvq0OJtcl5vUGAmVKKShQhSc+btt322jxF1Fycq6pMNb+sWxg5O+Wr7emr3aBz+iiJAHKhsUBJeyjOyOdlsGRbwIRJffbvg5GFLJwkC70o/ueia03O04IeFT50bQdaWZ37pFdheWseL0zNd1ULs1++8QbeVjczJjfhOrZAd64DLKaJlzdHI0HipZz4Eae/7Mzdw1uMGLN9ofhT1jkN8AKj3cWsNUeQ7HFkrt1AvPwDdqggAiNMRW/TpcPVYM1JZsT0H/WYwp3VcUHlqRp5rT6FqFeX77pqAYoTdnnTSTaBIfLIR2c1/jDcmYERx4XqR8S9aalV60ttrw2HoOaaD5NOvZVGZ/JitXmCH1akfeE9/0hCx9j9pHknTK/t18NtzGsEgNgxqhG7DR2LFepOxXR2qPBYjgB0lwaf7oN9u4g5spxx1zkzpeRcPjUyYJiKAGDAkp+QKbZiyIF0bGhvMKZ1G3rOLu3FPWHr7ZmgtZPgYPjvIj0NIzRvDLlWq+KYRurZd5MuThNcWA7",
+      "plain": {
+        "v": 2,
+        "exportedAt": 1700000000000,
+        "activeUserId": "U3",
+        "memberships": [
+          {
+            "userId": "U3",
+            "token": "",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU3",
+            "groupName": "Office lunch",
+            "inviteCode": "ABC234",
+            "isAdmin": false
+          },
+          {
+            "userId": "U4",
+            "token": "",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU4",
+            "groupName": "Trip",
+            "inviteCode": "ABC234",
+            "isAdmin": true
+          }
+        ],
+        "accounts": [
+          {
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "username": "asha"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SPLITER3 (roles, personal space, theme)",
+      "text": "SPLITER3:Dx4tPEtaaXiHlqW0w9Lh8LCxsrO0tba3uLm6u/OP0YZ2EnxBZ1qH09MHRVR/d9XNQTa1SgxNoOITEjhK3LVYkuE/7uG5/J6mOQE+350bddBc8vKIrcj2/5tCXX1+XKlCjXEW0X2HMZT/n36ZKd1G8umzwvOCJlqFoUGGS/pq8rNXP3A4oBR4sc6hioWWtr1PXNsUbysQyskaaGttbJR6KMBmbY/Upff6NVRFD7SwXarqNu6XwqNgNDQXFFeBiGcJIlRg9PjWyCvarI8eC7gBveu2cNcxRtYWqMEDYEJJOIWJNAjsjkafpBqvHbsZWwoEydh2Fpt43JdiqxUCGZ4hIc6hoZjh3Xzpd1e/xdEjuTe70HtsJ/GIbLvtWR01afJ7pCSoNiDYPp2Tk4iGQcZ0oRVBKbMr87BLGnvhB/k6MjBr0CL4wrppLtQPEElsFEzU/X6my9pQS6SXAHugb6P8xgIr+ME7MSLOS0h36fECetgSe/yzSecqB27L1pZBTjfBKqQXtUvRBLOHHpSgP3w615ynSu3lMRy+SukEtx7NGTWYpZsAcIbMg/efULs0NjkX7drCt+nJhkLcXSmPA8J3HnlR6In8Zzb7QQIW9u3GuVQUtuBeHL9Jn2bMBjQq2H3iYDUeudnqIHCsFsUB1dsJ4N3Y6AxIbq0g5+QzBChpaQ5uwYmCflJ/2sdHdouj5JyoroqH366OTc3ycTC0dTYr3lAmpd3lttY6wVa4bj3I/LNRQdEw3sBbgInzb9GDxQDzX7PJwmi2N1g0+rGqNnEGcmFkI5vCf/1/DnZKB7/CaGi+NBRZCwAHrBKnBtW6InUMY0Oo2wd4MI305uV8rm0UOCD7UPqXQ0lehfwYEihsdjlDTSFaJyplsCyM7WwNoHIejhp2vow2GsPm+wATCoy7r9j/Xj12MpYUYpnrlxHYzQfJnXZ84VPVIZMmg4eXI1+UoKvcgIwLQTrgckzMVb5xfOpfnMsSecSOtF/1Vt/LnqazlB93BsmGEpTdS2oYjfHN9wIChB0CpXQloWlCEc7F56QyavKvSxrDCeLdLmCsOe6pkODrlElzo2TNgtq2ou8b4H3HaW6X+wMs",
+      "plain": {
+        "v": 3,
+        "exportedAt": 1700000000000,
+        "activeUserId": "U5",
+        "memberships": [
+          {
+            "userId": "U5",
+            "token": "",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU5",
+            "groupName": "Flat",
+            "inviteCode": "ABC234",
+            "isAdmin": true,
+            "role": "Admin"
+          },
+          {
+            "userId": "U6",
+            "token": "",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU6",
+            "groupName": "Goa",
+            "inviteCode": "ABC234",
+            "isAdmin": false,
+            "role": "Sub"
+          },
+          {
+            "userId": "U7",
+            "token": "",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU7",
+            "groupName": "My money",
+            "inviteCode": "ABC234",
+            "isAdmin": true,
+            "personal": true,
+            "role": "Admin"
+          }
+        ],
+        "accounts": [
+          {
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "username": "asha"
+          }
+        ],
+        "theme": {
+          "theme": "dark",
+          "accent": "teal",
+          "dynamicColor": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "about": "SPL1-<base32> invite, SPL1S-<base32> sign-in link. bytes = [1][flags: 1=sign-in, 2=full URL][len][path][8 code chars (invites)][crc16-ccitt-false BE]; base32 = Crockford, no padding; decode ignores case, maps O->0 and I/L->1. Share as https://<host>/join#<token> or spliter://join?t=<token>. See backend/test/invitetoken.js.",
+  "valid": [
+    {
+      "name": "invite for a Google deployment",
+      "url": "https://script.google.com/macros/s/AKfycbxDEMOdeploymentId1234567890abcdefghijklmnopqrstuvwxyz/exec",
+      "code": "K7M2QX9P",
+      "signIn": false,
+      "token": "SPL1-04044WSF855PCYB3C9W48HAD9XJ6AW3CDXWPTSBEEH4P8C9J6CT3ADHQ70WK0RB2CDJ6ASK7D1MPMTVCDNQ6YW3HE9SQ8XBPEXW7JYHFCNW6ARTB6X6K4MAR75891WR"
+    },
+    {
+      "name": "sign-in link (address only)",
+      "url": "https://script.google.com/macros/s/AKfycbxDEMOdeploymentId1234567890abcdefghijklmnopqrstuvwxyz/exec",
+      "code": "",
+      "signIn": true,
+      "token": "SPL1S-040M4WSF855PCYB3C9W48HAD9XJ6AW3CDXWPTSBEEH4P8C9J6CT3ADHQ70WK0RB2CDJ6ASK7D1MPMTVCDNQ6YW3HE9SQ8XBPEXW7JYHFCNW6ARR114"
+    },
+    {
+      "name": "invite for a local test backend (full URL)",
+      "url": "http://localhost:8787/exec",
+      "code": "ABCDEFGH",
+      "signIn": false,
+      "token": "SPL1-0411MT3MEHR3MBSFDHQP6RBCD1QQ6X1T70VKGDSFCNW6ART1891M8HA68X48E60"
+    },
+    {
+      "name": "code with the highest and lowest symbols",
+      "url": "https://script.google.com/macros/s/AKfycbxDEMOdeploymentId1234567890abcdefghijklmnopqrstuvwxyz/exec",
+      "code": "22222222",
+      "signIn": false,
+      "token": "SPL1-04044WSF855PCYB3C9W48HAD9XJ6AW3CDXWPTSBEEH4P8C9J6CT3ADHQ70WK0RB2CDJ6ASK7D1MPMTVCDNQ6YW3HE9SQ8XBPEXW7JYHFCNW6ARSJ68S34CHJ68S8WX0"
+    },
+    {
+      "name": "workspace domain deployment",
+      "url": "https://script.google.com/macros/a/macros/example.com/s/AKfycbyWORKSPACE/exec",
+      "code": "ZZZZ9999",
+      "signIn": false,
+      "token": "SPL1-0402RR9FDNGP6WKFECQPAY31DNR6RS9ECDQPTBVK5X0MPSKSCDH7JNTFA95N6M218D2JYSBRCNHNMPJTB8WKJE9S2SBG"
+    }
+  ],
+  "lowercaseAccepted": {
+    "token": "spl1-04044wsf855pcyb3c9w48had9xj6aw3cdxwptsbeeh4p8c9j6ct3adhq70wk0rb2cdj6ask7d1mpmtvcdnq6yw3he9sq8xbpexw7jyhfcnw6artb6x6k4mar75891wr",
+    "url": "https://script.google.com/macros/s/AKfycbxDEMOdeploymentId1234567890abcdefghijklmnopqrstuvwxyz/exec",
+    "code": "K7M2QX9P"
+  },
+  "invalid": [
+    {
+      "name": "checksum broken",
+      "token": "SPL1-04044WSF855PCYB3C9W48HAD9XJ6AW3CDXWPTSBEEH4P8C9J6CT3ADHQ70WK0RB2CDJ6ASK7D1MPMTVCDNQ6YW3HE9SQ8XBPEXW7JYHFCNW6ARTB6X6K4MAR75891W0",
+      "decoded": null
+    },
+    {
+      "name": "truncated",
+      "token": "SPL1-04044WSF855PCYB",
+      "decoded": null
+    },
+    {
+      "name": "wrong prefix",
+      "token": "SPL2-04044WSF855PCYB3C9W48HAD9XJ6AW3CDXWPTSBEEH4P8C9J6CT3ADHQ70WK0RB2CDJ6ASK7D1MPMTVCDNQ6YW3HE9SQ8XBPEXW7JYHFCNW6ARTB6X6K4MAR75891WR",
+      "decoded": null
+    },
+    {
+      "name": "sign-in prefix on an invite",
+      "token": "SPL1S-04044WSF855PCYB3C9W48HAD9XJ6AW3CDXWPTSBEEH4P8C9J6CT3ADHQ70WK0RB2CDJ6ASK7D1MPMTVCDNQ6YW3HE9SQ8XBPEXW7JYHFCNW6ARTB6X6K4MAR75891WR",
+      "decoded": null
+    },
+    {
+      "name": "bad character",
+      "token": "SPL1-04044!SF855PCYB3C9W48HAD9XJ6AW3CDXWPTSBEEH4P8C9J6CT3ADHQ70WK0RB2CDJ6ASK7D1MPMTVCDNQ6YW3HE9SQ8XBPEXW7JYHFCNW6ARTB6X6K4MAR75891WR",
+      "decoded": null
+    },
+    {
+      "name": "empty payload",
+      "token": "SPL1-",
+      "decoded": null
+    }
+  ]
+}

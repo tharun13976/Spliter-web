@@ -1,0 +1,47 @@
+{
+  "about": "proof = hex(PBKDF2-HMAC-SHA256(utf8(NFKC(password)), salt bytes = hex-decoded saltHex, iterations, 32 bytes)). Passwords are NOT trimmed. The server only ever sees the proof.",
+  "cases": [
+    {
+      "name": "plain ascii",
+      "password": "correct horse battery staple",
+      "saltHex": "000102030405060708090a0b0c0d0e0f",
+      "iterations": 210000,
+      "proofHex": "18465cade096c185b5f60765891fca3f74477e23fd9b6fc88faf7831a91753ac"
+    },
+    {
+      "name": "unicode is NFKC-normalised first (full-width letters)",
+      "password": "ｐａｓｓｗｏｒｄ１２３",
+      "saltHex": "ffeeddccbbaa99887766554433221100",
+      "iterations": 210000,
+      "proofHex": "e6d437b7956a5f3f60a0e17ce5ca21ba7871f640549e144f5aebb4d842dce598"
+    },
+    {
+      "name": "accents: composed and decomposed give the same proof",
+      "password": "café au lait 42",
+      "saltHex": "0f0e0d0c0b0a09080706050403020100",
+      "iterations": 210000,
+      "proofHex": "2702ea78851fe083c3e54c8331f676ea74221d66a9cd16840b5987682f5cbe4b"
+    },
+    {
+      "name": "decomposed form of the same password",
+      "password": "café au lait 42",
+      "saltHex": "0f0e0d0c0b0a09080706050403020100",
+      "iterations": 210000,
+      "proofHex": "2702ea78851fe083c3e54c8331f676ea74221d66a9cd16840b5987682f5cbe4b"
+    },
+    {
+      "name": "emoji and spaces",
+      "password": "  p@ss w0rd 🔐  ",
+      "saltHex": "a1a2a3a4a5a6a7a8a9aaabacadaeafb0",
+      "iterations": 210000,
+      "proofHex": "1b632201dee1edc7c5e63b617926081a7c5c3416470711930012da1194bde9e2"
+    },
+    {
+      "name": "low iterations for fast tests",
+      "password": "test password",
+      "saltHex": "00000000000000000000000000000001",
+      "iterations": 1000,
+      "proofHex": "f2c2affbdab2bf102f7e4b5159f424f0cb0328184a4c553bcebbe2fc94260086"
+    }
+  ]
+}

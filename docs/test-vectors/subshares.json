@@ -1,0 +1,758 @@
+{
+  "about": "calc_(users, txns, fixed). T = all expenses (payments excluded). Sub-members pay min(fixed, remaining total) in order; the rest P = T - sum(fixed) is split among everyone else by largest remainder, weighted by their normal shares (equal weights if they have none). Settle-up payments are added afterwards. Users in listUsers order.",
+  "scenarios": [
+    {
+      "name": "your example: 13000 total, 3000 fixed, 10000 split among 3",
+      "users": [
+        {
+          "User_ID": "A",
+          "Name": "A",
+          "Status": "Active",
+          "Role": "Admin"
+        },
+        {
+          "User_ID": "B",
+          "Name": "B",
+          "Status": "Active",
+          "Role": "Member"
+        },
+        {
+          "User_ID": "C",
+          "Name": "C",
+          "Status": "Active",
+          "Role": "Manager"
+        },
+        {
+          "User_ID": "S",
+          "Name": "S",
+          "Status": "Active",
+          "Role": "Sub"
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "amountPaise": 1300000,
+          "paidBy": "A",
+          "splitAmong": [
+            "A",
+            "B",
+            "C"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "EXPENSE"
+        }
+      ],
+      "fixed": {
+        "S": 300000
+      },
+      "expected": {
+        "settlement": {
+          "totalPaise": 1300000,
+          "subTotalPaise": 300000,
+          "poolPaise": 1000000
+        },
+        "balances": [
+          {
+            "userId": "A",
+            "role": "Admin",
+            "paidPaise": 1300000,
+            "sharePaise": 333334,
+            "balancePaise": 966666,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "B",
+            "role": "Member",
+            "paidPaise": 0,
+            "sharePaise": 333333,
+            "balancePaise": -333333,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "C",
+            "role": "Manager",
+            "paidPaise": 0,
+            "sharePaise": 333333,
+            "balancePaise": -333333,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "S",
+            "role": "Sub",
+            "paidPaise": 0,
+            "sharePaise": 300000,
+            "balancePaise": -300000,
+            "fixedPaise": 300000
+          }
+        ]
+      }
+    },
+    {
+      "name": "no fixed amount yet: sub-member owes nothing",
+      "users": [
+        {
+          "User_ID": "A",
+          "Name": "A",
+          "Status": "Active",
+          "Role": "Admin"
+        },
+        {
+          "User_ID": "B",
+          "Name": "B",
+          "Status": "Active",
+          "Role": "Member"
+        },
+        {
+          "User_ID": "C",
+          "Name": "C",
+          "Status": "Active",
+          "Role": "Manager"
+        },
+        {
+          "User_ID": "S",
+          "Name": "S",
+          "Status": "Active",
+          "Role": "Sub"
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "amountPaise": 1300000,
+          "paidBy": "A",
+          "splitAmong": [
+            "A",
+            "B",
+            "C"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "EXPENSE"
+        }
+      ],
+      "fixed": {},
+      "expected": {
+        "settlement": {
+          "totalPaise": 1300000,
+          "subTotalPaise": 0,
+          "poolPaise": 1300000
+        },
+        "balances": [
+          {
+            "userId": "A",
+            "role": "Admin",
+            "paidPaise": 1300000,
+            "sharePaise": 433334,
+            "balancePaise": 866666,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "B",
+            "role": "Member",
+            "paidPaise": 0,
+            "sharePaise": 433333,
+            "balancePaise": -433333,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "C",
+            "role": "Manager",
+            "paidPaise": 0,
+            "sharePaise": 433333,
+            "balancePaise": -433333,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "S",
+            "role": "Sub",
+            "paidPaise": 0,
+            "sharePaise": 0,
+            "balancePaise": 0,
+            "fixedPaise": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "sub-member paid 1000 and owes 200",
+      "users": [
+        {
+          "User_ID": "A",
+          "Name": "A",
+          "Status": "Active",
+          "Role": "Admin"
+        },
+        {
+          "User_ID": "B",
+          "Name": "B",
+          "Status": "Active",
+          "Role": "Member"
+        },
+        {
+          "User_ID": "C",
+          "Name": "C",
+          "Status": "Active",
+          "Role": "Manager"
+        },
+        {
+          "User_ID": "S",
+          "Name": "S",
+          "Status": "Active",
+          "Role": "Sub"
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "amountPaise": 100000,
+          "paidBy": "S",
+          "splitAmong": [
+            "A",
+            "B",
+            "C"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "EXPENSE"
+        }
+      ],
+      "fixed": {
+        "S": 20000
+      },
+      "expected": {
+        "settlement": {
+          "totalPaise": 100000,
+          "subTotalPaise": 20000,
+          "poolPaise": 80000
+        },
+        "balances": [
+          {
+            "userId": "A",
+            "role": "Admin",
+            "paidPaise": 0,
+            "sharePaise": 26667,
+            "balancePaise": -26667,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "B",
+            "role": "Member",
+            "paidPaise": 0,
+            "sharePaise": 26667,
+            "balancePaise": -26667,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "C",
+            "role": "Manager",
+            "paidPaise": 0,
+            "sharePaise": 26666,
+            "balancePaise": -26666,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "S",
+            "role": "Sub",
+            "paidPaise": 100000,
+            "sharePaise": 20000,
+            "balancePaise": 80000,
+            "fixedPaise": 20000
+          }
+        ]
+      }
+    },
+    {
+      "name": "unequal splits are scaled in proportion",
+      "users": [
+        {
+          "User_ID": "A",
+          "Name": "A",
+          "Status": "Active",
+          "Role": "Admin"
+        },
+        {
+          "User_ID": "B",
+          "Name": "B",
+          "Status": "Active",
+          "Role": "Member"
+        },
+        {
+          "User_ID": "C",
+          "Name": "C",
+          "Status": "Active",
+          "Role": "Manager"
+        },
+        {
+          "User_ID": "S",
+          "Name": "S",
+          "Status": "Active",
+          "Role": "Sub"
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "amountPaise": 100000,
+          "paidBy": "A",
+          "splitAmong": [
+            "A",
+            "B",
+            "C"
+          ],
+          "splitType": "SHARES",
+          "splitValues": {
+            "A": 2,
+            "B": 1,
+            "C": 1
+          },
+          "splitValuesJson": "{\"A\":2,\"B\":1,\"C\":1}",
+          "kind": "EXPENSE"
+        },
+        {
+          "id": "T2",
+          "amountPaise": 50000,
+          "paidBy": "B",
+          "splitAmong": [
+            "B",
+            "C"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "EXPENSE"
+        }
+      ],
+      "fixed": {
+        "S": 30000
+      },
+      "expected": {
+        "settlement": {
+          "totalPaise": 150000,
+          "subTotalPaise": 30000,
+          "poolPaise": 120000
+        },
+        "balances": [
+          {
+            "userId": "A",
+            "role": "Admin",
+            "paidPaise": 100000,
+            "sharePaise": 40000,
+            "balancePaise": 60000,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "B",
+            "role": "Member",
+            "paidPaise": 50000,
+            "sharePaise": 40000,
+            "balancePaise": 10000,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "C",
+            "role": "Manager",
+            "paidPaise": 0,
+            "sharePaise": 40000,
+            "balancePaise": -40000,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "S",
+            "role": "Sub",
+            "paidPaise": 0,
+            "sharePaise": 30000,
+            "balancePaise": -30000,
+            "fixedPaise": 30000
+          }
+        ]
+      }
+    },
+    {
+      "name": "two sub-members, a settle-up payment is applied last",
+      "users": [
+        {
+          "User_ID": "A",
+          "Name": "A",
+          "Status": "Active",
+          "Role": "Admin"
+        },
+        {
+          "User_ID": "B",
+          "Name": "B",
+          "Status": "Active",
+          "Role": "Member"
+        },
+        {
+          "User_ID": "C",
+          "Name": "C",
+          "Status": "Active",
+          "Role": "Manager"
+        },
+        {
+          "User_ID": "S",
+          "Name": "S",
+          "Status": "Active",
+          "Role": "Sub"
+        },
+        {
+          "User_ID": "T",
+          "Name": "T",
+          "Status": "Active",
+          "Role": "Sub"
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "amountPaise": 90000,
+          "paidBy": "A",
+          "splitAmong": [
+            "A",
+            "B",
+            "C"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "EXPENSE"
+        },
+        {
+          "id": "T2",
+          "amountPaise": 10000,
+          "paidBy": "B",
+          "splitAmong": [
+            "A"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "PAYMENT"
+        }
+      ],
+      "fixed": {
+        "S": 10000,
+        "T": 5000
+      },
+      "expected": {
+        "settlement": {
+          "totalPaise": 90000,
+          "subTotalPaise": 15000,
+          "poolPaise": 75000
+        },
+        "balances": [
+          {
+            "userId": "A",
+            "role": "Admin",
+            "paidPaise": 90000,
+            "sharePaise": 35000,
+            "balancePaise": 55000,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "B",
+            "role": "Member",
+            "paidPaise": 10000,
+            "sharePaise": 25000,
+            "balancePaise": -15000,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "C",
+            "role": "Manager",
+            "paidPaise": 0,
+            "sharePaise": 25000,
+            "balancePaise": -25000,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "S",
+            "role": "Sub",
+            "paidPaise": 0,
+            "sharePaise": 10000,
+            "balancePaise": -10000,
+            "fixedPaise": 10000
+          },
+          {
+            "userId": "T",
+            "role": "Sub",
+            "paidPaise": 0,
+            "sharePaise": 5000,
+            "balancePaise": -5000,
+            "fixedPaise": 5000
+          }
+        ]
+      }
+    },
+    {
+      "name": "fixed amounts above the total are capped in order",
+      "users": [
+        {
+          "User_ID": "A",
+          "Name": "A",
+          "Status": "Active",
+          "Role": "Admin"
+        },
+        {
+          "User_ID": "B",
+          "Name": "B",
+          "Status": "Active",
+          "Role": "Member"
+        },
+        {
+          "User_ID": "C",
+          "Name": "C",
+          "Status": "Active",
+          "Role": "Manager"
+        },
+        {
+          "User_ID": "S",
+          "Name": "S",
+          "Status": "Active",
+          "Role": "Sub"
+        },
+        {
+          "User_ID": "T",
+          "Name": "T",
+          "Status": "Active",
+          "Role": "Sub"
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "amountPaise": 10000,
+          "paidBy": "A",
+          "splitAmong": [
+            "A",
+            "B",
+            "C"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "EXPENSE"
+        }
+      ],
+      "fixed": {
+        "S": 8000,
+        "T": 8000
+      },
+      "expected": {
+        "settlement": {
+          "totalPaise": 10000,
+          "subTotalPaise": 10000,
+          "poolPaise": 0
+        },
+        "balances": [
+          {
+            "userId": "A",
+            "role": "Admin",
+            "paidPaise": 10000,
+            "sharePaise": 0,
+            "balancePaise": 10000,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "B",
+            "role": "Member",
+            "paidPaise": 0,
+            "sharePaise": 0,
+            "balancePaise": 0,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "C",
+            "role": "Manager",
+            "paidPaise": 0,
+            "sharePaise": 0,
+            "balancePaise": 0,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "S",
+            "role": "Sub",
+            "paidPaise": 0,
+            "sharePaise": 8000,
+            "balancePaise": -8000,
+            "fixedPaise": 8000
+          },
+          {
+            "userId": "T",
+            "role": "Sub",
+            "paidPaise": 0,
+            "sharePaise": 2000,
+            "balancePaise": -2000,
+            "fixedPaise": 2000
+          }
+        ]
+      }
+    },
+    {
+      "name": "one paisa rounding: 100 paise, 1 fixed, 3 members",
+      "users": [
+        {
+          "User_ID": "A",
+          "Name": "A",
+          "Status": "Active",
+          "Role": "Admin"
+        },
+        {
+          "User_ID": "B",
+          "Name": "B",
+          "Status": "Active",
+          "Role": "Member"
+        },
+        {
+          "User_ID": "C",
+          "Name": "C",
+          "Status": "Active",
+          "Role": "Manager"
+        },
+        {
+          "User_ID": "S",
+          "Name": "S",
+          "Status": "Active",
+          "Role": "Sub"
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "amountPaise": 100,
+          "paidBy": "A",
+          "splitAmong": [
+            "A",
+            "B",
+            "C"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "EXPENSE"
+        }
+      ],
+      "fixed": {
+        "S": 1
+      },
+      "expected": {
+        "settlement": {
+          "totalPaise": 100,
+          "subTotalPaise": 1,
+          "poolPaise": 99
+        },
+        "balances": [
+          {
+            "userId": "A",
+            "role": "Admin",
+            "paidPaise": 100,
+            "sharePaise": 33,
+            "balancePaise": 67,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "B",
+            "role": "Member",
+            "paidPaise": 0,
+            "sharePaise": 33,
+            "balancePaise": -33,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "C",
+            "role": "Manager",
+            "paidPaise": 0,
+            "sharePaise": 33,
+            "balancePaise": -33,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "S",
+            "role": "Sub",
+            "paidPaise": 0,
+            "sharePaise": 1,
+            "balancePaise": -1,
+            "fixedPaise": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "no sub-members: identical to the plain calculation",
+      "users": [
+        {
+          "User_ID": "A",
+          "Name": "A",
+          "Status": "Active",
+          "Role": "Admin"
+        },
+        {
+          "User_ID": "B",
+          "Name": "B",
+          "Status": "Active",
+          "Role": "Member"
+        },
+        {
+          "User_ID": "C",
+          "Name": "C",
+          "Status": "Active",
+          "Role": "Manager"
+        }
+      ],
+      "txns": [
+        {
+          "id": "T1",
+          "amountPaise": 1000,
+          "paidBy": "A",
+          "splitAmong": [
+            "A",
+            "B",
+            "C"
+          ],
+          "splitType": "EQUAL",
+          "splitValues": {},
+          "splitValuesJson": "",
+          "kind": "EXPENSE"
+        }
+      ],
+      "fixed": {},
+      "expected": {
+        "settlement": {
+          "totalPaise": 1000,
+          "subTotalPaise": 0,
+          "poolPaise": 1000
+        },
+        "balances": [
+          {
+            "userId": "A",
+            "role": "Admin",
+            "paidPaise": 1000,
+            "sharePaise": 334,
+            "balancePaise": 666,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "B",
+            "role": "Member",
+            "paidPaise": 0,
+            "sharePaise": 333,
+            "balancePaise": -333,
+            "fixedPaise": 0
+          },
+          {
+            "userId": "C",
+            "role": "Manager",
+            "paidPaise": 0,
+            "sharePaise": 333,
+            "balancePaise": -333,
+            "fixedPaise": 0
+          }
+        ]
+      }
+    }
+  ]
+}

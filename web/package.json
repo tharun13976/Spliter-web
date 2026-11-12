@@ -1,0 +1,46 @@
+{
+  "name": "spliter-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name spliter",
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/make-icons.mjs",
+    "sync-shared": "node scripts/sync-shared.mjs",
+    "verify": "node --experimental-strip-types test/verify.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install --with-deps chromium webkit",
+    "lighthouse": "npx --yes lighthouse@12 \"$LH_URL\" --only-categories=pwa,accessibility,performance,best-practices --preset=desktop --output=html --output-path=./lighthouse-report.html --chrome-flags=\"--headless=new --no-sandbox\""
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.59.0",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^0.460.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@testing-library/react": "^16.0.1",
+    "@types/qrcode": "^1.5.5",
+    "@types/node": "^22.9.0",
+    "axe-core": "^4.10.0",
+    "jsdom": "^25.0.1",
+    "vite-plugin-pwa": "^0.20.5",
+    "vitest": "^2.1.5",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}

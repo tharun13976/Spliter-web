@@ -1,0 +1,22 @@
+{
+  "about": "Bank / UPI message understanding, both directions. The Android parser (SmsParser.parseAny) passes every case; a web port must too. 'direction' is OUT (debit), IN (credit, refund, someone paid you) or null (ignore: OTP, promo, failure, future/auto debit, request). Times are not part of the cases; dates inside the text are only used when they are within 3 days of the message time.",
+  "cases": [
+    { "name": "HDFC UPI debit", "address": "VM-HDFCBK", "body": "Sent Rs.450.00 From HDFC Bank A/C *1234 To VPA swiggy@icici SWIGGY On 24/10/26 Ref 312345678901 Not You? Call 18002586161", "direction": "OUT", "amountPaise": 45000, "counterparty": "SWIGGY", "ref": "312345678901" },
+    { "name": "Card spend", "address": "VM-ICICIB", "body": "Rs 1,299.00 spent on ICICI Bank Card XX4321 at AMAZON on 24-Oct-26. Avl Lmt Rs 50,000.", "direction": "OUT", "amountPaise": 129900, "counterparty": "AMAZON" },
+    { "name": "HDFC credit alert", "address": "VM-HDFCBK", "body": "Credit Alert! Rs.500.00 credited to HDFC Bank A/c XX1234 on 24-10-26 from VPA bala@okaxis (UPI 412345678901)", "direction": "IN", "amountPaise": 50000, "counterparty": "bala@okaxis", "ref": "412345678901" },
+    { "name": "SBI credit", "address": "VM-SBIUPI", "body": "Dear UPI user A/C X1234 credited by Rs 1,200.50 on 24Oct26 trf from RAVI KUMAR Refno 512345678901", "direction": "IN", "amountPaise": 120050, "counterparty": "RAVI KUMAR", "ref": "512345678901" },
+    { "name": "Salary credited", "address": "VM-AXISBK", "body": "INR 45,000.00 credited to your A/c no. XX9876 on 01-11-26 by NEFT from ACME PVT LTD. Avl Bal INR 52,310.40", "direction": "IN", "amountPaise": 4500000, "counterparty": "ACME PVT LTD" },
+    { "name": "GPay paid you (notification)", "address": "", "body": "Bala paid you ₹350", "direction": "IN", "amountPaise": 35000, "counterparty": "Bala" },
+    { "name": "PhonePe received (notification)", "address": "", "body": "Received ₹750 from Asha Ref 612345678901", "direction": "IN", "amountPaise": 75000, "counterparty": "Asha", "ref": "612345678901" },
+    { "name": "Refund credited", "address": "VM-ICICIB", "body": "Refund of Rs 899.00 for your order has been credited to your ICICI Bank A/c XX1234 on 24-Oct-26", "direction": "IN", "amountPaise": 89900 },
+    { "name": "Debit with a credited beneficiary", "address": "VM-HDFCBK", "body": "Rs 500.00 debited from a/c XX1234 on 24-10-26; Bala R credited. UPI Ref 712345678901", "direction": "OUT", "amountPaise": 50000, "ref": "712345678901" },
+    { "name": "Credit that mentions a debit card", "address": "VM-HDFCBK", "body": "Rs 800 credited to a/c XX1234 on 24-10-26. Never share your debit card PIN.", "direction": "IN", "amountPaise": 80000 },
+    { "name": "OTP", "address": "VM-HDFCBK", "body": "123456 is your OTP for Rs 500 payment. Do not share.", "direction": null },
+    { "name": "Will be credited", "address": "VM-BANK", "body": "Payment of Rs 500 failed. Amount will be credited back within 3 working days", "direction": null },
+    { "name": "Refund promised", "address": "VM-BANK", "body": "Your refund of Rs 300 will be credited to your account in 5-7 days", "direction": null },
+    { "name": "Collect request", "address": "VM-BANK", "body": "Bala has requested Rs 500 from you on UPI. Approve in your app.", "direction": null },
+    { "name": "Auto debit coming", "address": "VM-BANK", "body": "Rs 500 will be debited from your account on 5th for SIP mandate", "direction": null },
+    { "name": "Promo", "address": "VM-BANK", "body": "Win cashback! Make a purchase of Rs 500 and get upto 10% off", "direction": null },
+    { "name": "Statement", "address": "VM-BANK", "body": "Hello, your statement for Rs 5000 is ready", "direction": null }
+  ]
+}

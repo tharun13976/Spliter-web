@@ -1,0 +1,22 @@
+{
+  "about": "InviteText.parse: pull the Web App URL and the 6-character code (alphabet ABCDEFGHJKLMNPQRSTUVWXYZ23456789) out of anything a person might paste. `url`/`code` are null when not found; an input with neither gives `null` as the whole result.",
+  "cases": [
+    { "name": "full invite message with the spliter:// link",
+      "input": "Join \"Goa trip\" on Spliter 💸\n\n1. Open Spliter → Join with a code\n2. Paste this whole message (tap “Paste invite”), or fill in:\n\nWeb App URL: https://script.google.com/macros/s/AKfycbxABC123/exec\nInvite code: K7M2QX\n\nQuick link: spliter://join?u=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycbxABC123%2Fexec&c=K7M2QX",
+      "expected": { "url": "https://script.google.com/macros/s/AKfycbxABC123/exec", "code": "K7M2QX" } },
+    { "name": "https link to the web app",
+      "input": "https://spliter.example.org/join?u=https%3A%2F%2Fscript.google.com%2Fmacros%2Fs%2FAKfycbxABC123%2Fexec&c=k7m2qx",
+      "expected": { "url": "https://script.google.com/macros/s/AKfycbxABC123/exec", "code": "K7M2QX" } },
+    { "name": "two plain lines (Copy URL + code)",
+      "input": "https://script.google.com/macros/s/AKfycbxABC123/exec\nK7M2QX",
+      "expected": { "url": "https://script.google.com/macros/s/AKfycbxABC123/exec", "code": "K7M2QX" } },
+    { "name": "url only", "input": "  https://script.google.com/macros/s/AKfycbxABC123/exec  ",
+      "expected": { "url": "https://script.google.com/macros/s/AKfycbxABC123/exec", "code": null } },
+    { "name": "bare code", "input": "k7m2qx", "expected": { "url": null, "code": "K7M2QX" } },
+    { "name": "labelled code in a sentence", "input": "Hi! My invite code: ab3cd4 see you there",
+      "expected": { "url": null, "code": "AB3CD4" } },
+    { "name": "a spreadsheet link is not a Web App link", "input": "https://docs.google.com/spreadsheets/d/1abc/edit", "expected": null },
+    { "name": "ordinary words are not a code", "input": "Hello there my friend", "expected": null },
+    { "name": "empty", "input": "   ", "expected": null }
+  ]
+}

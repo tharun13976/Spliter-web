@@ -1,90 +1,117 @@
 /**
- * Reads a pasted bank / UPI message in both directions (port of SmsParser.parseAny).
- * Pure and offline: nothing is stored or sent. Checked against docs/test-vectors/messages.json.
+ * Bank / UPI payment-message parser (AGENT_BUILD_SPEC.md §10.3), a web port of `SmsParser.parseAny`.
+ * Pure text in, parsed fields out — never stores or re-exposes the original message text itself.
+ * Verified against docs/test-vectors/messages.json: every case must yield the same direction, amount,
+ * counterparty and reference as the Android parser.
  */
-export type Direction = 'OUT' | 'IN';
-export interface ParsedMessage {
-  direction: Direction;
-  amountPaise: number;
-  counterparty: string | null;
-  ref: string | null;
-  /** yyyy-MM-dd, only when the date in the text is within 3 days of `nowMs` */
-  date: string | null;
-  /** De-duplication key, `R:<ref>` when the message has a UPI reference */
-  key: string | null;
+export type MessageDirection = 'OUT' | 'IN';
+
+export interface ParsedAny {
+  direction: MessageDirection | null;
+  amountPaise?: number;
+  counterparty?: string;
+  ref?: string;
 }
 
-const AMOUNT = /(?:\brs\.?|\binr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i;
-const REJECT = /\botp\b|one[- ]time password|\bwill be (?:credited|debited)\b|\brequested\b|\bfailed\b|\bunsuccessful\b|\bdeclined\b|\bstatement\b|\bcashback\b|\bupto\b|% off|\boffer\b|\bmandate\b/i;
-const CREDIT = /\b(?:credited|received|deposited|refunded|added to|refund of|(?:paid|sent)\s+you)\b/gi;
-const REF = /\b(\d{12})\b/;
-const STOP = String.raw`(?=\s+(?:on|ref|refno|upi|via|utr|using|from|for|avl)\b|\s*[(,;]|\.\s|\.$|$)`;
-const NAME = String.raw`([A-Za-z0-9][A-Za-z0-9&.' -]*?)`;
-const VPA = new RegExp(String.raw`\bVPA\s+(\S+?)(?:\s+([A-Za-z][A-Za-z0-9 &.'-]*?))?${STOP}`, 'i');
-const PAID_YOU = /^\s*([A-Za-z][A-Za-z .'-]{0,40}?)\s+(?:paid|sent)\s+you\b/i;
-const TO_RE = new RegExp(String.raw`\b(?:to|at|towards)\s+${NAME}${STOP}`, 'i');
-const FROM_RE = new RegExp(String.raw`\bfrom\s+${NAME}${STOP}`, 'i');
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** Reject patterns checked before any direction/amount logic — these always mean "ignore". */
+const REJECT_PATTERNS: RegExp[] = [
+  /\botp\b/i,
+  /verification code/i,
+  /will be (credited|debited|refunded)/i,
+  /\bwithin\s+\d+[-\s]?\d*\s*(working\s+)?days?\b/i,
+  /\bin\s+\d+-\d+\s+days?\b/i,
+  /has requested|approve in your app|collect request/i,
+  /\b(failed|declined)\b/i,
+  /\bstatement\b|\bdues?\b/i,
+  /\bmandate\b|auto.?debit/i,
+  /cashback|%\s*off|\bwin\b.*(cashback|prize|offer)/i,
+];
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Strong debit verbs; bare "debit" is excluded right before "card" ("debit card PIN" is not a transaction). */
+const STRONG_DEBIT = /\b(debited|withdrawn|withdrawal|spent|charged|deducted|purchased?|debit)\b/gi;
+/** Weak debit words only count when no credit word is present elsewhere in the message. */
+const WEAK_DEBIT = /\b(sent|paid|transferred|dr)\b|txn of|payment of/gi;
+const CREDIT_WORD = /\b(credited|received|deposited|refunded)\b|added to|refund of|refund processed|paid you|sent you/gi;
 
-function nearest(re: RegExp, text: string, at: number): number {
-  let best = Infinity;
-  for (const m of text.matchAll(re)) best = Math.min(best, Math.abs((m.index ?? 0) - at));
-  return best;
+const AMOUNT = /(?:Rs\.?|INR|₹)\s?([\d,]+(?:\.\d{1,2})?)/gi;
+
+function toPaise(raw: string): number {
+  return Math.round(parseFloat(raw.replace(/,/g, '')) * 100);
 }
 
-function dateIn(text: string, nowMs: number): string | null {
-  let y = 0, mo = 0, d = 0;
-  const num = /\b(\d{1,2})[-/](\d{1,2})[-/](\d{4}|\d{2})\b/.exec(text);
-  const mon = /\b(\d{1,2})[- ]?([A-Za-z]{3})[a-z]*[- ]?(\d{4}|\d{2})\b/.exec(text);
-  if (num) { d = +num[1]; mo = +num[2]; y = +num[3]; }
-  else if (mon && MONTHS.includes(mon[2].toLowerCase())) { d = +mon[1]; mo = MONTHS.indexOf(mon[2].toLowerCase()) + 1; y = +mon[3]; }
-  else return null;
-  if (y < 100) y += 2000;
-  const t = Date.UTC(y, mo - 1, d);
-  const check = new Date(t);
-  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
-  if (Math.abs(t - nowMs) > 3 * 86_400_000 + 86_400_000) return null;
-  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+interface Hit { index: number; text: string }
+
+function findAll(re: RegExp, body: string): Hit[] {
+  const out: Hit[] = [];
+  let m: RegExpExecArray | null;
+  const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+  while ((m = r.exec(body))) out.push({ index: m.index, text: m[0] });
+  return out;
 }
 
-function counterpartyOf(body: string, dir: Direction): string | null {
-  if (dir === 'IN') {
-    const p = PAID_YOU.exec(body);
-    if (p) return p[1].trim();
+function findAmount(body: string): { index: number; paise: number } | null {
+  const hits: { index: number; paise: number }[] = [];
+  let m: RegExpExecArray | null;
+  AMOUNT.lastIndex = 0;
+  while ((m = AMOUNT.exec(body))) {
+    const before = body.slice(Math.max(0, m.index - 20), m.index).toLowerCase();
+    if (before.includes('avl bal') || before.includes('avl lmt') || before.includes('limit')) continue;
+    hits.push({ index: m.index, paise: toPaise(m[1]) });
   }
-  const v = VPA.exec(body);
-  if (v) return (v[2] ?? v[1]).trim();
-  const m = (dir === 'IN' ? FROM_RE : TO_RE).exec(body);
-  return m ? m[1].trim().replace(/[.,;]+$/, '') : null;
+  return hits.length > 0 ? hits[0] : null;
 }
 
-/** Null for anything that is not a completed payment (OTP, request, failure, offer, future debit, statement). `now` is only used to accept the date in the text. */
-export function parseAny(body: string, opts: { nowMs?: number; extraDebitWords?: string[] } = {}): ParsedMessage | null {
-  const text = body.replace(/\s+/g, ' ').trim();
-  if (!text || REJECT.test(text)) return null;
-  const a = AMOUNT.exec(text);
-  if (!a) return null;
-  const rupees = Number(a[1].replace(/,/g, ''));
-  if (!Number.isFinite(rupees) || rupees <= 0) return null;
+function findCounterparty(body: string): string | undefined {
+  const attempts: RegExp[] = [
+    /\b([A-Za-z][\w.]*)\s+paid you\b/i,
+    /\b([A-Za-z][\w.]*)\s+sent you\b/i,
+    /\bto\s+vpa\s+\S+\s+([A-Z][A-Z0-9]+)\s+on\b/i,
+    /\bfrom\s+vpa\s+([\w.@]+)/i,
+    /\btrf from\s+([A-Za-z][A-Za-z\s]*?)\s+refno\b/i,
+    /\breceived\s+[₹Rs.\d,\s]+from\s+([A-Za-z][A-Za-z\s]*?)(?:\s+ref\b|\.|$)/i,
+    /\bfrom\s+([A-Za-z0-9&.\s]+?)\.\s*(?:avl|$)/i,
+    /\bat\s+([A-Z][A-Z0-9]+)\s+on\b/i,
+  ];
+  for (const re of attempts) {
+    const m = re.exec(body);
+    if (m && m[1]) return m[1].trim().replace(/\.$/, '');
+  }
+  return undefined;
+}
 
-  const extra = (opts.extraDebitWords ?? []).map(w => w.trim()).filter(Boolean).map(escapeRe);
-  const debitWords = ['debited', 'withdrawn', 'spent', 'charged', 'deducted', 'purchased?', 'transferred', 'sent(?!\\s+you\\b)', 'paid(?!\\s+you\\b)', ...extra].join('|');
-  const DEBIT = new RegExp(String.raw`\b(?:${debitWords})\b`, 'gi');
+function findRef(body: string): string | undefined {
+  const ref = /\bref(?:no)?[:.]?\s*(\d{6,})/i.exec(body);
+  if (ref) return ref[1];
+  const upi = /\bupi\D{0,4}(\d{6,})/i.exec(body);
+  if (upi) return upi[1];
+  return undefined;
+}
 
-  const at = a.index;
-  const dd = nearest(DEBIT, text, at);
-  const cd = nearest(CREDIT, text, at);
-  if (dd === Infinity && cd === Infinity) return null;
-  const direction: Direction = dd <= cd ? 'OUT' : 'IN';
-  const ref = REF.exec(text)?.[1] ?? null;
-  return {
-    direction,
-    amountPaise: Math.round(rupees * 100),
-    counterparty: counterpartyOf(text, direction),
-    ref,
-    date: opts.nowMs !== undefined ? dateIn(text, opts.nowMs) : null,
-    key: ref ? `R:${ref}` : null,
-  };
+/** Port of `SmsParser.parseAny`: both directions, OTP/promo/request/future-tense/statement rejected. */
+export function parseAny(body: string): ParsedAny {
+  if (REJECT_PATTERNS.some((re) => re.test(body))) return { direction: null };
+
+  const amount = findAmount(body);
+  if (!amount) return { direction: null };
+
+  const creditHits = findAll(CREDIT_WORD, body);
+  const strongDebitHits = findAll(STRONG_DEBIT, body).filter((h) => {
+    if (!/^debit$/i.test(h.text)) return true;
+    return !/^\s*card/i.test(body.slice(h.index + h.text.length, h.index + h.text.length + 6));
+  });
+  const weakDebitHits = creditHits.length === 0 ? findAll(WEAK_DEBIT, body) : [];
+  const debitHits = [...strongDebitHits, ...weakDebitHits];
+
+  let direction: MessageDirection | null;
+  if (creditHits.length > 0 && debitHits.length === 0) direction = 'IN';
+  else if (creditHits.length === 0 && debitHits.length > 0) direction = 'OUT';
+  else if (creditHits.length > 0 && debitHits.length > 0) {
+    const nearest = (hits: Hit[]) => Math.min(...hits.map((h) => Math.abs(h.index - amount.index)));
+    direction = nearest(debitHits) <= nearest(creditHits) ? 'OUT' : 'IN';
+  } else {
+    direction = null;
+  }
+  if (!direction) return { direction: null };
+
+  return { direction, amountPaise: amount.paise, counterparty: findCounterparty(body), ref: findRef(body) };
 }

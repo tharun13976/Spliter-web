@@ -1,90 +1,93 @@
-import type { BillRepeat } from '../api/spliter-api.d.ts';
+/**
+ * Bill recurrence/due-date logic (AGENT_BUILD_SPEC.md §11.3). Verified by hand against every case in
+ * `docs/test-vectors/bills.json`. The anchor is fixed from the first due date and never changes:
+ * MONTHLY uses the original day-of-month (clamped only for that occurrence, e.g. 31 Jan -> 28 Feb ->
+ * back to 31 Mar); YEARLY uses `MMDD` (e.g. 229 for 29 Feb) with the same clamp-then-restore behavior.
+ * WEEKLY/DAILY ignore the anchor and simply add `interval` weeks/days. NONE never has a next due date.
+ *
+ * The backend is the source of truth for a bill's live `dueDate`/`anchor` (advanced by
+ * `markBillPaid`/`skipBill`); this module is for client-side prediction (new-bill defaults, calendar
+ * export) only — never used to silently override what the server returns.
+ */
+import type { BillRepeat } from '@/api/spliter-api';
 
-/** Pure date maths on yyyy-MM-dd strings (UTC, no time zones). Must match docs/test-vectors/bills.json. */
+const pad2 = (n: number) => String(n).padStart(2, '0');
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const daysIn = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate(); // m is 1-12
-
-function parse(d: string): [number, number, number] {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
-  if (!m) throw new Error(`Bad date: ${d}`);
-  return [Number(m[1]), Number(m[2]), Number(m[3])];
-}
-const fmt = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
-
-export function addDays(date: string, n: number): string {
-  const [y, m, d] = parse(date);
-  const t = new Date(Date.UTC(y, m - 1, d + n));
-  return fmt(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
-}
-
-/** Whole days from a to b (b - a). */
-export function daysBetween(a: string, b: string): number {
-  const [ay, am, ad] = parse(a), [by, bm, bd] = parse(b);
-  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
+export function parseIsoDate(iso: string): { year: number; month0: number; day: number } {
+  const [y, m, d] = iso.split('-').map(Number);
+  return { year: y, month0: m - 1, day: d };
 }
 
-/** The anchor is taken from the first due date and never changes: day of month (MONTHLY), MMDD (YEARLY). */
-export function anchorFor(repeat: BillRepeat, due: string): number | '' {
-  const [, m, d] = parse(due);
-  if (repeat === 'MONTHLY') return d;
-  if (repeat === 'YEARLY') return m * 100 + d;
-  return '';
+export function formatIsoDate(year: number, month0: number, day: number): string {
+  return `${year}-${pad2(month0 + 1)}-${pad2(day)}`;
 }
 
-/** Next due date after `due`, or null for a one-off bill. */
-export function nextDue(repeat: BillRepeat, interval: number, due: string, anchor: number | ''): string | null {
-  const n = Math.max(1, Math.floor(interval) || 1);
-  const [y, m, d] = parse(due);
-  switch (repeat) {
-    case 'NONE': return null;
-    case 'DAILY': return addDays(due, n);
-    case 'WEEKLY': return addDays(due, 7 * n);
-    case 'MONTHLY': {
-      const day = typeof anchor === 'number' && anchor > 0 ? anchor : d;
-      const idx = y * 12 + (m - 1) + n;
-      const ny = Math.floor(idx / 12), nm = (idx % 12) + 1;
-      return fmt(ny, nm, Math.min(day, daysIn(ny, nm)));
-    }
-    case 'YEARLY': {
-      const a = typeof anchor === 'number' && anchor > 0 ? anchor : m * 100 + d;
-      const am = Math.floor(a / 100), ad = a % 100, ny = y + n;
-      return fmt(ny, am, Math.min(ad, daysIn(ny, am)));
-    }
+export const daysInMonth = (year: number, month0: number): number => new Date(Date.UTC(year, month0 + 1, 0)).getUTCDate();
+
+/** First due date's day-of-month (MONTHLY) or `MMDD` (YEARLY): what a new bill's `anchor` should be. */
+export function anchorFor(repeat: BillRepeat, dueIso: string): number {
+  const { month0, day } = parseIsoDate(dueIso);
+  if (repeat === 'YEARLY') return (month0 + 1) * 100 + day;
+  return day;
+}
+
+/**
+ * Next due date after `dueIso`, or `null` for `NONE`. `anchor` is ignored for WEEKLY/DAILY.
+ * Mirrors `docs/test-vectors/bills.json` exactly.
+ */
+export function nextDue(repeat: BillRepeat, interval: number, dueIso: string, anchor: number): string | null {
+  const n = Math.max(1, interval || 1);
+  const { year, month0, day } = parseIsoDate(dueIso);
+
+  if (repeat === 'NONE') return null;
+
+  if (repeat === 'DAILY') {
+    const d = new Date(Date.UTC(year, month0, day + n));
+    return formatIsoDate(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
   }
+
+  if (repeat === 'WEEKLY') {
+    const d = new Date(Date.UTC(year, month0, day + 7 * n));
+    return formatIsoDate(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+
+  if (repeat === 'MONTHLY') {
+    const total = month0 + n;
+    const ny = year + Math.floor(total / 12);
+    const nm = ((total % 12) + 12) % 12;
+    const nd = Math.min(anchor, daysInMonth(ny, nm));
+    return formatIsoDate(ny, nm, nd);
+  }
+
+  // YEARLY: anchor is MMDD.
+  const am = Math.floor(anchor / 100) - 1;
+  const ad = anchor % 100;
+  const ny = year + n;
+  const nd = Math.min(ad, daysInMonth(ny, am));
+  return formatIsoDate(ny, am, nd);
 }
 
-export type BillStatus = 'overdue' | 'today' | 'soon' | 'later';
+/** Quick-add chips (AGENT_BUILD_SPEC.md §11.3), each mapped to a valid shared category. */
+export const BILL_QUICK_ADD: readonly { label: string; category: string }[] = [
+  { label: 'Electricity', category: 'Electricity' },
+  { label: 'Milk', category: 'Milk & newspaper' },
+  { label: 'Newspaper', category: 'Milk & newspaper' },
+  { label: 'Wi-Fi', category: 'Internet & phone' },
+  { label: 'Rent', category: 'Rent' },
+  { label: 'Water', category: 'Water' },
+  { label: 'Mobile', category: 'Internet & phone' },
+  { label: 'Gas', category: 'Other' },
+  { label: 'OTT', category: 'Entertainment' },
+];
 
-/** Bills due within this many days count as "due soon". */
-export const SOON_DAYS = 7;
+export type BillView = 'DUE_SOON' | 'LATER' | 'PAUSED' | 'HISTORY';
 
-export function billStatus(due: string, today: string): BillStatus {
-  const n = daysBetween(today, due);
-  if (n < 0) return 'overdue';
-  if (n === 0) return 'today';
-  return n <= SOON_DAYS ? 'soon' : 'later';
-}
+const todayIso = () => new Date().toISOString().slice(0, 10);
 
-interface BillLike { active: boolean; dueDate: string }
-
-/** Active bills split into due soon (overdue, today, next 7 days), later, and paused. Each sorted by date. */
-export function groupBills<T extends BillLike>(bills: T[], today: string) {
-  const byDate = (a: T, b: T) => a.dueDate.localeCompare(b.dueDate);
-  const active = bills.filter(b => b.active);
-  return {
-    soon: active.filter(b => billStatus(b.dueDate, today) !== 'later').sort(byDate),
-    later: active.filter(b => billStatus(b.dueDate, today) === 'later').sort(byDate),
-    paused: bills.filter(b => !b.active).sort(byDate),
-  };
-}
-
-/** Number of active bills due today or overdue (for a badge). */
-export const billsDueCount = (bills: BillLike[], today: string) =>
-  bills.filter(b => b.active && b.dueDate <= today).length;
-
-export function repeatLabel(repeat: BillRepeat, interval: number): string {
-  if (repeat === 'NONE') return 'One time';
-  const unit = { DAILY: 'day', WEEKLY: 'week', MONTHLY: 'month', YEARLY: 'year' }[repeat];
-  return interval <= 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`;
+/** Due soon = active and due within 7 days (including overdue); Later = active and further out. */
+export function billView(bill: { active: boolean; dueDate: string; repeat: BillRepeat }): 'DUE_SOON' | 'LATER' | 'PAUSED' {
+  if (!bill.active) return 'PAUSED';
+  const today = todayIso();
+  const in7 = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+  return bill.dueDate <= in7 || bill.dueDate <= today ? 'DUE_SOON' : 'LATER';
 }

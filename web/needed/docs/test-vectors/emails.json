@@ -1,0 +1,167 @@
+{
+  "about": "Email rules. valid: accepted address. email: trimmed + lower-cased (what is stored and shown). key: the identity key; one mailbox = one account. For gmail.com/googlemail.com the dots and anything after + are ignored and the domain is gmail.com; other domains keep dots and tags. Max 254 characters.",
+  "cases": [
+    {
+      "input": "asha@gmail.com",
+      "valid": true,
+      "email": "asha@gmail.com",
+      "key": "asha@gmail.com"
+    },
+    {
+      "input": "Asha.K@Gmail.com",
+      "valid": true,
+      "email": "asha.k@gmail.com",
+      "key": "ashak@gmail.com"
+    },
+    {
+      "input": "a.s.h.a+tag@gmail.com",
+      "valid": true,
+      "email": "a.s.h.a+tag@gmail.com",
+      "key": "asha@gmail.com"
+    },
+    {
+      "input": "asha@googlemail.com",
+      "valid": true,
+      "email": "asha@googlemail.com",
+      "key": "asha@gmail.com"
+    },
+    {
+      "input": "ASHA@EXAMPLE.ORG",
+      "valid": true,
+      "email": "asha@example.org",
+      "key": "asha@example.org"
+    },
+    {
+      "input": " asha@example.org ",
+      "valid": true,
+      "email": "asha@example.org",
+      "key": "asha@example.org"
+    },
+    {
+      "input": "a.b+c@example.org",
+      "valid": true,
+      "email": "a.b+c@example.org",
+      "key": "a.b+c@example.org"
+    },
+    {
+      "input": "first.last@sub.example.co.in",
+      "valid": true,
+      "email": "first.last@sub.example.co.in",
+      "key": "first.last@sub.example.co.in"
+    },
+    {
+      "input": "o'neil@example.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha@",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha@gmail",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha@@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "as ha@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha@gmail..com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": ".asha@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha.@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "a@b.c",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha@-example.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha@example.com.",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "ünï@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "+@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "...@gmail.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    },
+    {
+      "input": "asha@exa mple.com",
+      "valid": false,
+      "email": null,
+      "key": null
+    }
+  ]
+}

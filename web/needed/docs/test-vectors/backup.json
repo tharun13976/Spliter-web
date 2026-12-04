@@ -1,0 +1,57 @@
+{
+  "about": "AES-256-GCM, key = PBKDF2-HMAC-SHA256(utf8 passphrase, 16-byte salt, 210000, 32 bytes), 12-byte IV, header text is the additional authenticated data. File = HEADER \":\" base64(salt || iv || ciphertext || 16-byte tag). SPLITER4 holds each membership (with role and an optional personal flag), the accounts to sign in to again (sheet address + email, never passwords or sessions), the theme and the on-phone Added/Skipped marks. Consent, passwords and sessions are never included. Older SPLITER1-3 files (user names, tokens) are not supported.",
+  "passphrase": "correct horse battery",
+  "cases": [
+    {
+      "name": "SPLITER4 (email accounts, roles, personal ledger, theme)",
+      "text": "SPLITER4:Dx4tPEtaaXiHlqW0w9Lh8LCxsrO0tba3uLm6u/OP0YZ2FXxBZ1qH09MHRVR/d9XNQTa1SgxNoOITEjhK3LVYkuE/7uG5/J6mOQE+350bddBc8vKRoMD5/8sLTjZ6R+4VsygOhmqDMba5kWbaH4sBsL/ll7qTLRnToU+IDeFl4LtrLl919lli54C3mNPK/LMADN8BdmcS19UVbX4wLcFMfI9yfZjJn7yrIDdbXO//HbDPAMaNn6o6a3VdTAGWiTJTfW5npKuE+1CI4cxbAK9Aq/SVPtc1B55bnYIROyEufJWEIBncrki/7xr1Qvp6NWtRiIMhSvB1jewkgSlZGYh3NMmr+Mrd033pd1e/wtkvpHu1jz5kROCWYKeGB0t9PsJhpHrlLiqRYdHwzcfNA8Zr7B0GCbIio8MNUDW3IrwiMT160iP057wra4FCH1F9SlyBv364yctLVKOWFDuOQ6ngiwM80asbH27ZXF47uPJhVswEbe6CaYBdagb7mNEOTnyRIqMIjlr1BbOHHpSaaHw615K7U/HhGj68S64cr3vjOlSGtMZRHcDImdjZB7Q7eHAUoJTDvamO1heSa37XA+wuB3lZt5esWyG8CWkn4/XIzgFX6ad/AbgOy2aeUGJ2iSWsPCMoudy4bnyjDd4WyoQIrMHWtQhZefEo+6QnRwwMbBhgjJysSm5D4a1xDeWN+oCo7t7h/ZGuF9jDcHGse1MZmx1/9/Pz+5loyGLiKTPQuYxHFM0b28pb0JH9AMHQ6QvwU6TJ1D6tLEtxrKaGNXBBankHBrToI+xnDioNHL/sYmS7eAwXDQcXtGOpVNGrMnUXbFv5w0lRPsq6peR2l3paIDiYXOOKXRgZ9/9JEDlmaTgDXj0Xeh17vC2C8yY1s31O20sxudcHIp+wtxEIPKCGlNn9STdyfN8YZJvn0RCblFfHnTFujnXzJoMpz5y8CzCmo7WGh45aCE3nbQuEGbdobbgWhIVOYsbeoHKtWszMlKy60wtvS9DBGpjbGz9JxuOQ3WtI3x8Dvl4cmxgwdv/0qa1oI7PpHlbHCerXAS36dP34wufKn1d3t3Wf/MJhVZjMRcvkAKRr0T0g82Dw+fQhJk0=",
+      "plain": {
+        "v": 4,
+        "exportedAt": 1700000000000,
+        "activeUserId": "U5",
+        "theme": {
+          "theme": "dark",
+          "accent": "teal",
+          "dynamicColor": false
+        },
+        "memberships": [
+          {
+            "userId": "U5",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU5",
+            "groupName": "Flat",
+            "isAdmin": true,
+            "role": "Admin"
+          },
+          {
+            "userId": "U6",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "groupId": "GU6",
+            "groupName": "Goa",
+            "isAdmin": false,
+            "role": "Sub"
+          },
+          {
+            "userId": "U7",
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxOWNSHEET/exec",
+            "groupId": "GU7",
+            "groupName": "My ledger",
+            "isAdmin": true,
+            "role": "Admin",
+            "personal": true
+          }
+        ],
+        "accounts": [
+          {
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxDEMO/exec",
+            "email": "asha@gmail.com"
+          },
+          {
+            "baseUrl": "https://script.google.com/macros/s/AKfycbxOWNSHEET/exec",
+            "email": "asha@gmail.com"
+          }
+        ]
+      }
+    }
+  ]
+}

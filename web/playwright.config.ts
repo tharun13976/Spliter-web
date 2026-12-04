@@ -1,14 +1,27 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: 'e2e',
-  timeout: 30_000,
-  use: { baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:4173' },
+  testDir: './src/test/e2e',
+  fullyParallel: true,
+  retries: process.env.CI ? 2 : 0,
+  reporter: 'html',
+  use: {
+    baseURL: 'http://localhost:5173',
+    trace: 'on-first-retry',
+  },
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:5173',
+    reuseExistingServer: !process.env.CI,
+  },
   projects: [
-    { name: 'iphone', use: { ...devices['iPhone 13'], defaultBrowserType: 'chromium' } }, // swap to WebKit once `playwright install webkit` is done
-    { name: 'pixel', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'iPhone',
+      use: { ...devices['iPhone 13'] },
+    },
+    {
+      name: 'Pixel',
+      use: { ...devices['Pixel 7'] },
+    },
   ],
-  webServer: process.env.E2E_BASE_URL
-    ? undefined
-    : { command: 'npm run build && npx vite preview --port 4173', url: 'http://localhost:4173', timeout: 180_000, reuseExistingServer: true },
 });

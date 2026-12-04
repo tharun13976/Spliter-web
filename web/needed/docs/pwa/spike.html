@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spliter backend spike</title>
+<style>
+  body { font: 16px/1.4 system-ui, -apple-system, sans-serif; margin: 0; padding: max(16px, env(safe-area-inset-top)) 16px 32px; background: #f5f6fb; color: #1b1b25; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.hint { margin: 0 0 16px; color: #5b5f73; font-size: 14px; }
+  input, button { font: inherit; font-size: 16px; /* 16px stops iOS from zooming into inputs */ }
+  input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #b9bccd; border-radius: 10px; margin-bottom: 10px; background: #fff; }
+  button { padding: 12px 14px; border: 0; border-radius: 10px; background: #4f46e5; color: #fff; margin: 0 8px 8px 0; }
+  button.secondary { background: #e3e4f4; color: #2d2d6b; }
+  pre { background: #11111a; color: #d5ffe0; padding: 12px; border-radius: 10px; font-size: 12px; overflow: auto; max-height: 50vh; white-space: pre-wrap; word-break: break-word; }
+  .bad { color: #ff9a9a; } .good { color: #8cf0a8; }
+</style>
+</head>
+<body>
+<h1>Spliter backend spike</h1>
+<p class="hint">Proves your deployment works from a browser: URL check, email sign-up (identify, emailed code, verify, register), key derivation, sign-in, one-call home, sign-out. Open this over https (or localhost / file:// in Chrome) because WebCrypto needs a secure context. Try it in Safari on a real iPhone before building the app.</p>
+
+<input id="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+<input id="email" type="email" inputmode="email" autocapitalize="off" autocomplete="username" placeholder="your email address">
+<input id="pw" type="password" autocomplete="new-password" placeholder="password (8+ characters)">
+<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code from the email">
+<div>
+  <button id="ping">1. Check URL</button>
+  <button id="identify">2. Identify</button>
+  <button id="send">3. Email me a code</button>
+  <button id="verify">4. Verify code</button>
+  <button id="register">5. Create account</button>
+  <button id="login" class="secondary">Sign in</button>
+  <button id="home" class="secondary">Home</button>
+  <button id="logout" class="secondary">Sign out</button>
+  <button id="all">Run all steps</button>
+</div>
+<pre id="log">Ready.</pre>
+
+<script>
+/*
+ * Against a real deployment the code arrives in the mailbox: type it into the box and press "4. Verify code".
+ * Against the mock backend (`node backend/test/serve.js 8801`, URL http://localhost:8801/exec) nothing is really sent: the
+ * mock keeps the emails in memory and serves the newest code at GET <url>/../debug/code?email=you@example.com
+ * (that resolves to http://localhost:8801/debug/code?...). When the code box is empty, this page asks that endpoint, so
+ * "Run all steps" works without a mailbox. A real script has no such endpoint and the lookup just fails quietly.
+ */
+const $ = id => document.getElementById(id);
+const log = (msg, cls) => { const el = $('log'); el.insertAdjacentHTML('beforeend', '\n<span class="' + (cls || '') + '">' + String(msg).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</span>'); el.scrollTop = el.scrollHeight; };
+let session = null, ticket = null, failed = false;
+$('email').value = localStorage.getItem('spike.email') || ('spike' + (Date.now() % 1e6) + '@example.org');
+$('url').value = localStorage.getItem('spike.url') || '';
+
+const toHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const fromHex = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
+async function proof(password, saltHex, iterations) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
+  return toHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations }, key, 256));
+}
+async function call(action, params) {
+  const url = $('url').value.trim(); localStorage.setItem('spike.url', url);
+  const t0 = performance.now();
+  // text/plain and no other headers: a CORS "simple request", so there is no preflight (Apps Script can't answer one)
+  const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...(session ? { session } : {}), ...params }) });
+  const json = await res.json();
+  log(action + ' → ' + (json.ok ? 'ok' : 'FAILED ' + json.code + ': ' + json.error) + '  (' + Math.round(performance.now() - t0) + ' ms)', json.ok ? 'good' : 'bad');
+  if (!json.ok) throw new Error(json.code);
+  return json.data;
+}
+const guard = fn => async () => { try { await fn(); } catch (e) { failed = true; log('Error: ' + e.message, 'bad'); } };
+const email = () => { const e = $('email').value.trim().toLowerCase(); localStorage.setItem('spike.email', e); return e; };
+function passwordOk(pw, e) {
+  if (pw.length < 8) throw new Error('Password needs at least 8 characters');
+  if (pw.toLowerCase() === e || pw.toLowerCase() === e.split('@')[0]) throw new Error("Password can't be the same as your email");
+}
+// The mock backend only: see the comment at the top
+async function debugCode(e) {
+  try { const j = await (await fetch(new URL('../debug/code?email=' + encodeURIComponent(e), $('url').value.trim()))).json(); return j.code || ''; } catch { return ''; }
+}
+
+$('ping').onclick = guard(async () => {
+  const res = await fetch($('url').value.trim(), { redirect: 'follow' }); const j = await res.json();
+  const d = j.data, good = d.accounts && d.identity === 'email' && d.version >= 9;
+  log('GET → script v' + d.version + ', apiVersion ' + d.apiVersion + ', identity ' + d.identity + ', mode "' + d.mode + '"', good ? 'good' : 'bad');
+  if (!good) throw new Error('this script is too old: deploy backend/Code.gs version 9 or newer');
+  log('If you can read this line, CORS works from this browser.', 'good');
+});
+$('identify').onclick = guard(async () => {
+  const r = await call('identify', { email: email() });
+  log(r.exists ? 'this email already has an account: use "Sign in"' : 'new email: continue with "Email me a code"', 'good');
+});
+$('send').onclick = guard(async () => {
+  const r = await call('sendEmailCode', { email: email(), purpose: 'signup' });
+  if (r.sent) log('code sent, valid for ' + r.expiresInMinutes + ' minutes. Check the mailbox.', 'good');
+  else log('this email already has an account: use "Sign in"', 'bad');
+});
+$('verify').onclick = guard(async () => {
+  const e = email(), code = ($('code').value || await debugCode(e)).replace(/\D/g, '');
+  if (!code) throw new Error('type the 6-digit code from the email');
+  $('code').value = code;
+  const r = await call('verifyEmailCode', { email: e, purpose: 'signup', code });
+  ticket = r.ticket; log('email verified; ticket is valid for ' + r.expiresInMinutes + ' minutes and works once', 'good');
+});
+$('register').onclick = guard(async () => {
+  const e = email(), pw = $('pw').value; passwordOk(pw, e);
+  if (!ticket) throw new Error('verify the code first');
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  const t0 = performance.now(); const p = await proof(pw, salt, 210000);
+  log('key derivation took ' + Math.round(performance.now() - t0) + ' ms');
+  const r = await call('register', { ticket, salt, proof: p, displayName: e.split('@')[0], deviceLabel: 'spike page', platform: 'WEB' });
+  ticket = null; session = r.session.token; log('signed in as ' + r.account.email, 'good');
+});
+$('login').onclick = guard(async () => {
+  const e = email(), pw = $('pw').value;
+  const pre = await call('identify', { email: e });
+  if (!pre.exists) throw new Error('no account for this email yet');
+  const r = await call('login', { email: e, proof: await proof(pw, pre.salt, pre.iterations), deviceLabel: 'spike page', platform: 'WEB' });
+  session = r.session.token; log('signed in as ' + r.account.email + ', ' + r.memberships.length + ' group(s)', 'good');
+});
+$('home').onclick = guard(async () => { log(JSON.stringify(await call('home', {}), null, 1)); });
+$('logout').onclick = guard(async () => { await call('logout', {}); session = null; });
+// Runs every step in order. Add ?auto=1&url=...&pw=... to the address to run it on load (used for automated checks).
+$('all').onclick = async () => {
+  failed = false; ticket = null; $('code').value = '';
+  for (const id of ['ping', 'identify', 'send', 'verify', 'register', 'home', 'logout']) {
+    await $(id).onclick();
+    if (failed) break;
+  }
+  log(failed ? 'SOME STEPS FAILED' : 'ALL STEPS PASSED', failed ? 'bad' : 'good');
+  document.title = failed ? 'SPIKE-FAILED' : 'SPIKE-PASSED';
+};
+const q = new URLSearchParams(location.search);
+if (q.get('url')) $('url').value = q.get('url');
+if (q.get('pw')) $('pw').value = q.get('pw');
+if (q.get('email')) $('email').value = q.get('email');
+if (q.get('auto')) $('all').click();
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+{
+  "about": "Client-side password rules (the server never sees the password). A password is acceptable when `problem` is null. `strength` is only a hint for the meter: weak/fair/good/strong. Passwords are not trimmed. A password may not equal the email address or its local part (the text before @), compared case-insensitively (the email is trimmed first); that check comes after the length checks and before the common-password check.",
+  "passwordCases": [
+    {
+      "password": "correct horse battery",
+      "email": "asha@gmail.com",
+      "problem": null,
+      "strength": "good"
+    },
+    {
+      "password": "short1",
+      "email": "asha@gmail.com",
+      "problem": "At least 8 characters",
+      "strength": "weak"
+    },
+    {
+      "password": "Asha.K.2026",
+      "email": "asha.k@gmail.com",
+      "problem": null,
+      "strength": "good"
+    },
+    {
+      "password": "ASHA.K.",
+      "email": "asha.k@gmail.com",
+      "problem": "At least 8 characters",
+      "strength": "weak"
+    },
+    {
+      "password": "Asha.K.Asha",
+      "email": "asha.k.asha@gmail.com",
+      "problem": "Can't be the same as your email",
+      "strength": "weak"
+    },
+    {
+      "password": "asha.k.asha@gmail.com",
+      "email": "Asha.K.Asha@gmail.com",
+      "problem": "Can't be the same as your email",
+      "strength": "weak"
+    },
+    {
+      "password": "BALAKRISHNAN",
+      "email": " balakrishnan@example.org ",
+      "problem": "Can't be the same as your email",
+      "strength": "weak"
+    },
+    {
+      "password": "balakrishnan1",
+      "email": "balakrishnan@example.org",
+      "problem": null,
+      "strength": "fair"
+    },
+    {
+      "password": "Password123",
+      "email": "bala@gmail.com",
+      "problem": "That password is too common",
+      "strength": "weak"
+    },
+    {
+      "password": "12345678",
+      "email": "bala@gmail.com",
+      "problem": "That password is too common",
+      "strength": "weak"
+    },
+    {
+      "password": "aaaaaaaaaa",
+      "email": "bala@gmail.com",
+      "problem": "Use more than one kind of character",
+      "strength": "weak"
+    },
+    {
+      "password": "abcdefgh",
+      "email": "bala@gmail.com",
+      "problem": null,
+      "strength": "weak"
+    },
+    {
+      "password": "abcdefghij",
+      "email": "bala@gmail.com",
+      "problem": null,
+      "strength": "fair"
+    },
+    {
+      "password": "Tr1p-to-Goa-2026!",
+      "email": "bala@gmail.com",
+      "problem": null,
+      "strength": "strong"
+    },
+    {
+      "password": "        ",
+      "email": "bala@gmail.com",
+      "problem": "Use more than one kind of character",
+      "strength": "weak"
+    },
+    {
+      "password": "pa ss wo rd 9x",
+      "email": "bala@gmail.com",
+      "problem": null,
+      "strength": "strong"
+    },
+    {
+      "password": "ünïcödé-pässwörd",
+      "email": "bala@gmail.com",
+      "problem": null,
+      "strength": "good"
+    }
+  ],
+  "lengthLimits": {
+    "min": 8,
+    "max": 128
+  },
+  "commonPasswords": [
+    "password",
+    "password1",
+    "password12",
+    "password123",
+    "passw0rd",
+    "12345678",
+    "123456789",
+    "1234567890",
+    "11111111",
+    "00000000",
+    "qwertyui",
+    "qwerty123",
+    "qwertyuiop",
+    "iloveyou",
+    "admin123",
+    "welcome1",
+    "welcome123",
+    "letmein1",
+    "abc12345",
+    "abcd1234",
+    "monkey123",
+    "dragon123",
+    "football1",
+    "baseball1",
+    "sunshine1",
+    "princess1",
+    "master123",
+    "changeme",
+    "spliter123",
+    "india123",
+    "123123123",
+    "987654321",
+    "asdfghjk",
+    "zxcvbnm1",
+    "p@ssw0rd",
+    "p@ssword",
+    "pass1234",
+    "test1234",
+    "user1234",
+    "login123"
+  ]
+}

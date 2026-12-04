@@ -1,5 +1,14 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, mergeConfig } from 'vitest/config';
+import viteConfig from './vite.config';
 
-export default defineConfig({
-  test: { environment: 'node', include: ['src/**/*.test.ts', 'src/**/*.test.tsx'], server: { deps: { inline: [] } } },
-});
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    test: {
+      environment: 'jsdom',
+      globals: true,
+      setupFiles: ['./src/test/setup.ts'],
+      css: true,
+    },
+  }),
+);

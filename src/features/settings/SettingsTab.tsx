@@ -51,12 +51,13 @@ export default function SettingsTab() {
     : null;
 
   return (
-    <section>
+    <section className="group-panel-stack">
       {error && <p role="alert">{error}</p>}
       {notice && <p>{notice}</p>}
 
+      <section>
       <h2>Settlement cycle</h2>
-      <p>
+      <p className="field-row">
         <label htmlFor="cycle-type">Cycle type</label>{' '}
         <select id="cycle-type" value={cycleType} disabled={!ctx.isAdmin} onChange={(e) => setCycleType(e.target.value as 'MONTHLY' | 'TRIP')}>
           <option value="MONTHLY">Monthly</option>
@@ -64,7 +65,7 @@ export default function SettingsTab() {
         </select>
       </p>
       {cycleType === 'MONTHLY' && (
-        <p>
+        <p className="field-row">
           <label htmlFor="settlement-day">Settlement day (1–28)</label>{' '}
           <input id="settlement-day" inputMode="numeric" disabled={!ctx.isAdmin} value={settlementDay} onChange={(e) => setSettlementDay(e.target.value.replace(/\D/g, ''))} style={{ width: '4em' }} />
         </p>
@@ -82,9 +83,10 @@ export default function SettingsTab() {
           Save cycle settings
         </button>
       )}
+      </section>
 
       {canLockGroup(ctx) && (
-        <>
+        <section>
           <h2>Locking</h2>
           <button
             type="button"
@@ -103,7 +105,7 @@ export default function SettingsTab() {
               {' '}Managers can invite and add people
             </label>
           </p>
-        </>
+        </section>
       )}
 
       {canSetSubAmount(ctx) && subMembers.length > 0 && (

@@ -42,14 +42,6 @@ export function ConsentFields({ onChange }: { onChange: (required: boolean, opti
       <label>
         <input
           type="checkbox"
-          checked={optional.screenshotScan}
-          onChange={(e) => setOptionalAndEmit({ ...optional, screenshotScan: e.target.checked })}
-        />
-        Scan payment screenshots in my browser to fill the amount
-      </label>
-      <label>
-        <input
-          type="checkbox"
           checked={optional.invitationNotices}
           onChange={(e) => setOptionalAndEmit({ ...optional, invitationNotices: e.target.checked })}
         />

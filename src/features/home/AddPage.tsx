@@ -4,7 +4,7 @@
  * from whatever group happens to be open — so a personal entry can never be misrouted to a group.
  */
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import type { Txn } from '@/api/spliter-api';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { clientRegistry, SpliterError } from '@/api/client';
@@ -67,7 +67,10 @@ export default function AddPage() {
     const remembered = lastAdd ?? selected;
     if (remembered && spaces.some((s) => s.backendId === remembered.backendId && s.groupId === remembered.groupId)) {
       setDestination(remembered);
+      return;
     }
+    const choices = [...groupSpaces, ...(FEATURE_FLAGS.personalLedger && ledgerSpace ? [ledgerSpace] : [])];
+    if (choices.length === 1) setDestination(choices[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionsHydrated, prefillRead]);
 
@@ -88,12 +91,14 @@ export default function AddPage() {
 
   if (!destination) {
     return (
-      <main>
+      <main className="add-empty">
         <h1>Add</h1>
         {groupSpaces.length === 0 && !ledgerSpace && <p>You aren't in any groups yet. {FEATURE_FLAGS.createGroup ? 'Create or join one first.' : 'Join one first.'}</p>}
-        {destinationChips}
-        {FEATURE_FLAGS.personalLedger && !ledgerSpace && <p className="form-hint">My Ledger — set up your personal Ledger first</p>}
-        <p className="form-hint">Pick where this entry goes.</p>
+        <section className="add-empty__card">
+          <p className="form-hint">Pick where this entry goes.</p>
+          {destinationChips}
+          {FEATURE_FLAGS.personalLedger && !ledgerSpace && <p className="form-hint">My Ledger isn't set up yet — set it up to add personal entries.</p>}
+        </section>
       </main>
     );
   }
@@ -160,7 +165,6 @@ function GroupAddForm({ destination, initial, onSaved }: { destination: Space; i
   return (
     <>
     {snapshot.group.locked && <p className="notice" role="status">🔒 This group is locked, but you can still add entries as admin.</p>}
-    <p><Link to={`/groups/${destination.backendId}/${destination.groupId}/payments`}>Scan a screenshot or paste a bank message instead</Link></p>
     <ExpenseForm
       members={snapshot.members}
       currentUserId={snapshot.me.userId}

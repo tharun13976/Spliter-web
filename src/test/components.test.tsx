@@ -35,8 +35,8 @@ describe('auth, consent, and split components', () => {
     const onChange = vi.fn();
     render(<ConsentFields onChange={onChange} />);
     const checks = screen.getAllByRole('checkbox');
-    expect(checks).toHaveLength(4);
-    expect(checks.map((checkbox) => (checkbox as HTMLInputElement).checked)).toEqual([false, false, false, false]);
+    expect(checks).toHaveLength(3);
+    expect(checks.map((checkbox) => (checkbox as HTMLInputElement).checked)).toEqual([false, false, false]);
     expect(screen.queryByText(/SMS|notification access/i)).not.toBeInTheDocument();
     await user.click(checks[0]);
     expect(onChange).toHaveBeenLastCalledWith(true, {

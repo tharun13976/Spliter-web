@@ -16,7 +16,6 @@ import JoinPage from '@/features/groups/JoinPage';
 import GroupShell from '@/features/groups/GroupShell';
 import BalancesTab from '@/features/groups/BalancesTab';
 import ExpensesTab from '@/features/groups/ExpensesTab';
-import PaymentsTab from '@/features/payments/PaymentsTab';
 import MembersTab from '@/features/members/MembersTab';
 import SettingsTab from '@/features/settings/SettingsTab';
 import LedgerHome from '@/features/ledger/LedgerHome';
@@ -74,7 +73,6 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="balances" replace /> },
           { path: 'balances', element: <BalancesTab /> },
           { path: 'expenses', element: <ExpensesTab /> },
-          { path: 'payments', element: <PaymentsTab /> },
           { path: 'members', element: <MembersTab /> },
           { path: 'settings', element: <SettingsTab /> },
         ],

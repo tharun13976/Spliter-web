@@ -9,7 +9,7 @@
  *   if (FEATURE_FLAGS.personalLedger) { ... }
  *
  * Guidance on where each flag must be honored is documented in
- * `web/docs/FEATURE_FLAGS.md`.
+ * `docs/FEATURE_FLAGS.md`.
  */
 
 export type FeatureFlags = {
@@ -48,8 +48,8 @@ export type FeatureFlags = {
 };
 
 export const FEATURE_FLAGS: FeatureFlags = {
-  personalLedger: true,
-  createGroup: true,
+  personalLedger: false,
+  createGroup: false,
 };
 
 /**

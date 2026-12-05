@@ -103,6 +103,7 @@ export default function ExpensesTab() {
 
   return (
     <section className="expenses-page">
+      <div className="filter-card">
       <div className="chip-row" role="group" aria-label="Paid by">
         <button type="button" className="chip" aria-pressed={filters.payer === 'ALL'} onClick={() => setFilter({ payer: 'ALL' })}>Everyone</button>
         {snapshot.members.filter((m) => m.role !== 'Sub').map((m) => (
@@ -122,6 +123,7 @@ export default function ExpensesTab() {
           <option value="AMOUNT_DESC">Amount: high to low</option>
           <option value="AMOUNT_ASC">Amount: low to high</option>
         </select>
+      </div>
       </div>
       <details className="filter-panel">
         <summary>Filters{chips.length > 0 ? ` (${chips.length})` : ''}</summary>

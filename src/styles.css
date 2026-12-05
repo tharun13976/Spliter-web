@@ -1710,16 +1710,6 @@ a.app-nav__brand { color: #f4f4ff; }
 .chip[aria-pressed='true'] .swatch-dot { box-shadow: 0 0 0 2px #fff; }
 
 /* Payments tab */
-.payments-tab .filter-group { border: 0; padding: 0; margin: 14px 0 0; }
-.payments-tab .filter-group legend { padding: 0; font-size: 0.8rem; font-weight: 700; color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
-.payments-tab .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.payments-tab .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 12px; margin-top: 14px; }
-.payments-tab .filter-grid label { display: block; margin-top: 6px; font-size: 0.8rem; font-weight: 600; color: var(--color-fg-muted); }
-.payments-tab .filter-grid input { width: 100%; box-sizing: border-box; }
-.payments-tab .paste-box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 14px 0; }
-.payments-tab .paste-box textarea { width: 100%; box-sizing: border-box; border-radius: 12px; }
-.payments-tab > ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
-.payments-tab > ul > li { padding: 14px 16px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-elevated); box-shadow: var(--shadow-card); }
 
 /* Group list & header */
 .group-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
@@ -1744,8 +1734,6 @@ a.group-card:hover { border-color: var(--color-accent); }
 .profile-page .form-card__title { font-size: 0.85rem; color: var(--color-fg-muted); margin: 16px 0 4px; }
 .profile-page .chip.swatch { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
 .profile-page .button--block { width: 100%; max-width: 440px; margin-top: 16px; }
-.payments-tab .filter-grid label { display: block; margin: 0 0 4px; }
-.payments-tab fieldset.filter-group { background: none; box-shadow: none; border: 0; }
 .group-header__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .group-header__actions p { margin: 0; }
 .group-card__balance small, .group-card__balance strong { border: 0; background: none; padding: 0; display: block; }
@@ -1768,3 +1756,76 @@ a.group-card hr, .group-card__balance::before, .group-card__balance::after { dis
   .app-nav__signout:hover, .app-nav__signout:focus-visible { background: rgba(255, 255, 255, 0.12); color: #fff; }
   .more-page__signout { display: none; }
 }
+
+/* Group screens: tidy header, cards and spacing */
+.group-shell { display: grid; gap: 16px; align-content: start; }
+.group-header { grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 2px; margin-bottom: 0; }
+.group-header > button:first-child { grid-column: 1 / -1; margin-bottom: 6px; }
+.group-header h1 { grid-column: 1; margin: 0; }
+.group-header > p:not([role]) { grid-column: 1; font-size: 0.9rem; }
+.group-header__actions { grid-column: 2; grid-row: 2 / span 2; justify-content: flex-end; }
+.group-header [role='alert'] { grid-column: 1 / -1; }
+.group-tabs { display: flex; gap: 4px; overflow-x: auto; margin: 0; }
+
+.balances-page { display: grid; gap: 16px; align-content: start; }
+.balances-page > .section-heading { margin: 8px 0 0; }
+.balances-page .cycle-summary { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 16px 18px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-elevated); box-shadow: var(--shadow-card); }
+.cycle-summary__type, .cycle-summary__count { grid-column: 2; justify-self: end; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+.cycle-summary > div { grid-row: 1 / span 2; }
+.balance-member-list { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.balance-member { grid-template-columns: 1fr; gap: 10px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-elevated); box-shadow: var(--shadow-card); }
+.balance-member__numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.balance-member__numbers > span { display: grid; gap: 2px; }
+.balance-member__details summary { cursor: pointer; font-size: 0.85rem; color: var(--color-fg-muted); }
+
+.group-panel-stack { display: grid; gap: 16px; align-content: start; }
+.group-panel-stack > section,
+.group-panel-stack > div { padding: 16px 18px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-elevated); box-shadow: var(--shadow-card); }
+.group-panel-stack h2 { margin: 0 0 12px; font-size: 1.05rem; }
+.group-panel-stack ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.group-panel-stack li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.group-panel-stack li input:not([type='checkbox']) { flex: 1 1 160px; min-width: 0; width: auto !important; }
+.group-panel-stack p { margin: 0 0 10px; }
+.group-panel-stack p:last-child { margin-bottom: 0; }
+.group-panel-stack .field-row { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; align-items: center; gap: 10px; }
+.group-panel-stack .field-row input, .group-panel-stack .field-row select { justify-self: start; }
+.group-panel-stack section > button, .group-panel-stack div > button { margin-top: 6px; }
+
+@media (max-width: 520px) {
+  .group-header { grid-template-columns: 1fr; }
+  .group-header__actions { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 6px; }
+  .group-panel-stack .field-row { grid-template-columns: 1fr; }
+}
+.group-panel-stack li { border: 0; padding: 0; background: none; box-shadow: none; }
+.balances-page > button { justify-self: start; }
+
+/* Group expenses: filter card + entry cards */
+.expenses-page { display: grid; gap: 12px; align-content: start; }
+.expenses-page > .filter-panel,
+.expenses-page > .filter-card { margin: 0; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-elevated); box-shadow: var(--shadow-card); }
+.expenses-page > .filter-card { display: grid; gap: 12px; }
+.expenses-page .filter-card > .chip-row, .expenses-page .filter-card > .toolbar { margin: 0; }
+.expenses-page .chip-row { align-items: center; gap: 8px; }
+.expenses-page .chip-row[aria-label]::before { content: attr(aria-label); flex: 0 0 64px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-fg-muted); }
+.expenses-page .chip { padding: 5px 12px; font-size: 0.85rem; }
+.expenses-page .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.expenses-page .toolbar label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-fg-muted); flex: 0 0 64px; }
+.expenses-page > .filter-panel summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.expenses-page > .muted { margin: 0; font-size: 0.85rem; }
+.expenses-page .entry-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.expenses-page .entry-row { padding: 14px 16px; box-shadow: var(--shadow-card); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; }
+.expenses-page .entry-row__main { grid-column: 1; min-width: 0; gap: 4px 12px; }
+.expenses-page .entry-row__title { font-weight: 650; }
+.expenses-page .entry-row__amount { font-size: 1.05rem; }
+.expenses-page .entry-row__actions { grid-column: 1 / -1; margin: 0; padding-top: 8px; border-top: 1px solid var(--color-border); justify-content: flex-end; }
+@media (max-width: 520px) {
+  .expenses-page .chip-row[aria-label]::before, .expenses-page .toolbar label { flex-basis: 100%; }
+  .expenses-page .toolbar select { max-width: 100%; }
+}
+
+.add-empty { display: grid; gap: 14px; align-content: start; }
+.add-empty h1 { margin: 0; }
+.add-empty__card { padding: 16px 18px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-elevated); box-shadow: var(--shadow-card); }
+.add-empty__card .form-hint { margin: 0 0 4px; }
+.add-empty__card .chip-row { margin: 10px 0; }
+.add-empty__card .form-hint:last-child { margin-top: 8px; }

@@ -89,7 +89,6 @@ export default function GroupShell() {
       <nav className="group-tabs" aria-label="Group">
         <NavLink to="balances" end>Balances</NavLink>
         <NavLink to="expenses">Expenses</NavLink>
-        <NavLink to="payments">Payments</NavLink>
         <NavLink to="members">Members</NavLink>
         <NavLink to="settings">Settings</NavLink>
       </nav>

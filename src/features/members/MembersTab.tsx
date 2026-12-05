@@ -115,7 +115,7 @@ export default function MembersTab() {
   }
 
   return (
-    <section>
+    <section className="group-panel-stack">
       {error && <p role="alert">{error}</p>}
 
       {sections.map(({ title, members }) => (

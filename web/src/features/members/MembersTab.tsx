@@ -11,6 +11,7 @@ import { parseRupees, formatRupees } from '@/core/money';
 import {
   canAddPeople, canAddPlaceholder, canInvite, canRemoveMember, canSeeSubs, canSetRole, canSetSubAmount,
 } from '@/core/permissions';
+import { InviteQr } from './InviteQr';
 import type { InviteEmailResult, InviteRole, InviteRow, Member, Person, Role } from '@/api/spliter-api';
 import type { GroupOutletContext } from '@/features/groups/GroupShell';
 
@@ -204,6 +205,7 @@ export default function MembersTab() {
                 <li key={r.email}>
                   {r.email}: {r.status}
                   {r.status === 'EMAIL_FAILED' && r.code && ` — share this code by hand: ${r.code}`}
+                  {(r.link || r.token || r.code) && <InviteQr value={r.link || r.token || r.code || ''} />}
                 </li>
               ))}
             </ul>

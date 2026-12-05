@@ -41,7 +41,7 @@ export default function RestorePage() {
 
   if (backup) {
     return (
-      <main>
+      <main className="settings-page settings-page--flow">
         <h1>Backup contents</h1>
         <p>Exported {new Date(backup.exportedAt).toLocaleString()}</p>
         <h2>Accounts</h2>
@@ -65,7 +65,7 @@ export default function RestorePage() {
   }
 
   return (
-    <main>
+    <main className="settings-page settings-page--flow">
       <h1>Restore from backup</h1>
       <label htmlFor="restore-file">Backup file</label>
       <input id="restore-file" type="file" accept=".spliter,text/plain" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />

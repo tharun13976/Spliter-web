@@ -4,7 +4,10 @@
  * decides its mode, so this stops early if the sheet is already a personal ledger.
  */
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { BackLink } from '@/ui/BackLink';
+import { useCurrentSession } from '@/features/auth/useSignedIn';
+import { isDemoBackend } from '@/features/demo';
 import { BackendField } from '@/features/auth/BackendField';
 import { ConsentFields } from '@/features/auth/ConsentFields';
 import { completeAuth } from '@/features/auth/completeAuth';
@@ -22,11 +25,21 @@ type Step =
   | { name: 'details'; backendId: string; url: string; session: string; account: Account };
 
 export default function CreateGroupPage() {
+  const { hydrated, session } = useCurrentSession();
+  // Signed-in people already have a backend and account: go straight to the group details.
+  const reusable = session && !isDemoBackend(session.backendId) ? session : undefined;
   const [step, setStep] = useState<Step>({ name: 'backend' });
+  const [other, setOther] = useState(false);
+
+  if (!hydrated) return null;
+
+  if (reusable && !other && step.name === 'backend') {
+    return <DetailsStep backendId={reusable.backendId} url={reusable.scriptUrl} session={reusable.sessionToken} onOther={() => setOther(true)} />;
+  }
 
   if (step.name === 'backend') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Create a group</h1>
         <BackendField onReady={(url, ping) => {
           if (!modeAllowsGroup(ping)) {
@@ -37,7 +50,7 @@ export default function CreateGroupPage() {
           }
           setStep({ name: 'auth', url, ping });
         }} />
-        <p><Link to="/welcome">Back</Link></p>
+        <p><BackLink fallback={reusable ? '/groups' : '/welcome'} /></p>
       </main>
     );
   }
@@ -133,7 +146,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
 
   if (stage === 'email') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Sign in to create the group</h1>
         <label htmlFor="cg-email">Email</label>
         <input id="cg-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -145,7 +158,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
 
   if (stage === 'password') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Sign in</h1>
         <p>{email}</p>
         <label htmlFor="cg-password">Password</label>
@@ -158,7 +171,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
 
   if (stage === 'code') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Check your email</h1>
         <p>We sent a 6-digit code to {email}. It's valid for 10 minutes.</p>
         <label htmlFor="cg-code">Code</label>
@@ -171,7 +184,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
   }
 
   return (
-    <main>
+    <main className="flow-page">
       <h1>Set up your account</h1>
       <label htmlFor="cg-name">Display name</label>
       <input id="cg-name" autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
@@ -187,7 +200,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
   );
 }
 
-function DetailsStep({ backendId, url, session }: { backendId: string; url: string; session: string }) {
+function DetailsStep({ backendId, url, session, onOther }: { backendId: string; url: string; session: string; onOther?: () => void }) {
   const [groupName, setGroupName] = useState('');
   const [pin, setPin] = useState('');
   const [cycleType, setCycleType] = useState<'MONTHLY' | 'TRIP'>('MONTHLY');
@@ -229,7 +242,7 @@ function DetailsStep({ backendId, url, session }: { backendId: string; url: stri
   }
 
   return (
-    <main>
+    <main className="flow-page">
       <h1>Set up your group</h1>
       <label htmlFor="cg-group-name">Group name</label>
       <input id="cg-group-name" value={groupName} onChange={(e) => setGroupName(e.target.value)} />
@@ -255,6 +268,10 @@ function DetailsStep({ backendId, url, session }: { backendId: string; url: stri
 
       {error && <p role="alert">{error}</p>}
       <button type="button" disabled={busy} onClick={submit}>{busy ? 'Creating…' : 'Create group'}</button>
+      <p>
+        <BackLink fallback="/groups" />
+        {onOther && <> · <button type="button" className="link-button" onClick={onOther}>Use a different backend address</button></>}
+      </p>
     </main>
   );
 }

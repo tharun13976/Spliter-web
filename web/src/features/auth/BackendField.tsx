@@ -30,7 +30,7 @@ export function BackendField({ onReady }: { onReady: (url: string, ping: Ping) =
   }
 
   return (
-    <div>
+    <div className="backend-field">
       <label htmlFor="backend-url">Backend address</label>
       <input
         id="backend-url"

@@ -1,6 +1,8 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { AppShell } from '@/ui/AppShell';
+import { GuestOnly } from '@/ui/GuestOnly';
 import WelcomePage from '@/features/auth/WelcomePage';
 import SignInPage from '@/features/auth/SignInPage';
 import SignUpPage from '@/features/auth/SignUpPage';
@@ -10,6 +12,7 @@ import HomePage from '@/features/home/HomePage';
 import AddPage from '@/features/home/AddPage';
 import GroupsPage from '@/features/groups/GroupsPage';
 import CreateGroupPage from '@/features/groups/CreateGroupPage';
+import JoinPage from '@/features/groups/JoinPage';
 import GroupShell from '@/features/groups/GroupShell';
 import BalancesTab from '@/features/groups/BalancesTab';
 import ExpensesTab from '@/features/groups/ExpensesTab';
@@ -27,32 +30,38 @@ import BillsPage from '@/features/bills/BillsPage';
 import BackupPage from '@/features/backup/BackupPage';
 import RestorePage from '@/features/backup/RestorePage';
 import PrivacyCenterPage from '@/features/privacy/PrivacyCenterPage';
+const BackendScriptPage = lazy(() => import('@/features/help/BackendScriptPage'));
+import ProfilePage from '@/features/more/ProfilePage';
+import AppearancePage from '@/features/more/AppearancePage';
 import PrivacyPolicyPage from '@/features/privacy/PrivacyPolicyPage';
 import TermsPage from '@/features/privacy/TermsPage';
 import DeleteAccountPage from '@/features/privacy/DeleteAccountPage';
 import HelpPage from '@/features/help/HelpPage';
 
 export const router = createBrowserRouter([
-  { path: '/welcome', element: <WelcomePage /> },
-  { path: '/sign-in', element: <SignInPage /> },
-  { path: '/sign-up', element: <SignUpPage /> },
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/welcome', element: <GuestOnly><WelcomePage /></GuestOnly> },
+  { path: '/sign-in', element: <GuestOnly><SignInPage /></GuestOnly> },
+  { path: '/sign-up', element: <GuestOnly><SignUpPage /></GuestOnly> },
+  { path: '/forgot-password', element: <GuestOnly><ForgotPasswordPage /></GuestOnly> },
+  // Flag-gated at the route level: when a flag is off the entry point redirects instead of rendering the wizard.
+  ...(FEATURE_FLAGS.createGroup ? [] : [{ path: '/create-group', element: <Navigate to="/welcome" replace /> }]),
+  ...(FEATURE_FLAGS.personalLedger ? [] : [{ path: '/ledger-setup', element: <Navigate to="/" replace /> }]),
+  // Task pages work signed out or in; when signed in they keep the app navigation around them.
   {
-    path: '/create-group',
-    // Flag-gated at the route level: when createGroup is disabled, the
-    // entry point redirects instead of rendering the wizard.
-    element: FEATURE_FLAGS.createGroup ? <CreateGroupPage /> : <Navigate to="/welcome" replace />,
+    element: <AppShell optional />,
+    children: [
+      { path: '/join', element: <JoinPage /> },
+      ...(FEATURE_FLAGS.createGroup ? [{ path: '/create-group', element: <CreateGroupPage /> }] : []),
+      ...(FEATURE_FLAGS.personalLedger ? [{ path: '/ledger-setup', element: <LedgerSetupPage /> }] : []),
+      { path: '/restore', element: <RestorePage /> },
+      { path: '/privacy', element: <PrivacyPolicyPage /> },
+      { path: '/terms', element: <TermsPage /> },
+      { path: '/delete-account', element: <DeleteAccountPage /> },
+      { path: '/help', element: <HelpPage /> },
+      { path: '/backend-script', element: <Suspense fallback={null}><BackendScriptPage /></Suspense> },
+      { path: '/help/:topic', element: <HelpPage /> },
+    ],
   },
-  {
-    path: '/ledger-setup',
-    element: FEATURE_FLAGS.personalLedger ? <LedgerSetupPage /> : <Navigate to="/" replace />,
-  },
-  { path: '/restore', element: <RestorePage /> },
-  { path: '/privacy', element: <PrivacyPolicyPage /> },
-  { path: '/terms', element: <TermsPage /> },
-  { path: '/delete-account', element: <DeleteAccountPage /> },
-  { path: '/help', element: <HelpPage /> },
-  { path: '/help/:topic', element: <HelpPage /> },
   {
     element: <AppShell />,
     children: [
@@ -92,6 +101,8 @@ export const router = createBrowserRouter([
       },
       { path: '/backup', element: <BackupPage /> },
       { path: '/privacy-center', element: <PrivacyCenterPage /> },
+      { path: '/profile', element: <ProfilePage /> },
+      { path: '/appearance', element: <AppearancePage /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

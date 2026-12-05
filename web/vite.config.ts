@@ -12,8 +12,11 @@ export default defineConfig({
       includeAssets: ['icons/*'],
       manifest: false, // manifest.webmanifest is hand-authored in public/
       workbox: {
+        cacheId: 'spliter',
         // Never cache POST API replies in the service worker (AGENT_BUILD_SPEC.md §3.3).
         navigateFallbackDenylist: [/^\/api\//],
+        globIgnores: ['ocr/**'],
+        runtimeCaching: [{ urlPattern: /\/ocr\//, handler: 'CacheFirst', options: { cacheName: 'spliter-ocr' } }],
       },
     }),
   ],

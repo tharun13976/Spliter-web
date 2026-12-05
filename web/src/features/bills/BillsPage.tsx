@@ -12,6 +12,8 @@ import { downloadIcs } from '@/core/ics';
 import { useSessionStore } from '@/store/session';
 import { emitSessionEnded } from '@/store/authEvents';
 import { addPendingBillPaid, removePendingBillPaid } from '@/store/billOutbox';
+import { useCurrentBackendStore } from '@/store/currentBackend';
+import { isDemoBackend } from '@/features/demo';
 import { useBills, type BillEntry } from './useBills';
 import { BillForm, type BillFormValues } from './BillForm';
 
@@ -21,6 +23,8 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 
 export default function BillsPage() {
   const sessions = useSessionStore((s) => s.sessions);
+  const currentBackendId = useCurrentBackendStore((s) => s.backendId);
+  const demoMode = isDemoBackend(currentBackendId);
   const { bills, payments, errors, loading, refresh } = useBills();
   const [tab, setTab] = useState<Tab>('DUE_SOON');
   const [pickingBackend, setPickingBackend] = useState(false);
@@ -191,12 +195,14 @@ export default function BillsPage() {
   }
 
   function exportOne(bill: BillEntry) {
+    if (demoMode) return;
     downloadIcs(bill.name || 'bill', [{
       billId: bill.billId, name: bill.name, notes: bill.notes, dueDate: bill.dueDate,
       repeat: bill.repeat, interval: bill.interval, remindBeforeDays: bill.remindBeforeDays,
     }]);
   }
   function exportAll() {
+    if (demoMode) return;
     const active = bills.filter((b) => b.active);
     downloadIcs('spliter-bills', active.map((b) => ({
       billId: b.billId, name: b.name, notes: b.notes, dueDate: b.dueDate,
@@ -208,7 +214,7 @@ export default function BillsPage() {
     const session = sessions[addingFor];
     const spaces = (session?.memberships ?? []).map((m) => ({ groupId: m.groupId, label: m.kind === 'PERSONAL' ? 'My Ledger' : m.groupName }));
     return (
-      <main>
+      <main className="settings-page settings-page--flow">
         <h1>Add bill</h1>
         <BillForm spaces={spaces} busy={busyId === 'new'} error={actionError} submitLabel="Save bill" onSubmit={(v) => saveNew(addingFor, v)} onCancel={() => setAddingFor(null)} />
       </main>
@@ -219,7 +225,7 @@ export default function BillsPage() {
     const session = sessions[editing.backendId];
     const spaces = (session?.memberships ?? []).map((m) => ({ groupId: m.groupId, label: m.kind === 'PERSONAL' ? 'My Ledger' : m.groupName }));
     return (
-      <main>
+      <main className="settings-page settings-page--flow">
         <h1>Edit bill</h1>
         <BillForm initial={editing} spaces={spaces} busy={busyId === editing.billId} error={actionError} submitLabel="Save changes" onSubmit={(v) => saveEdit(editing, v)} onCancel={() => setEditing(null)} />
       </main>
@@ -228,7 +234,7 @@ export default function BillsPage() {
 
   if (pickingBackend) {
     return (
-      <main>
+      <main className="settings-page settings-page--flow">
         <h1>Add bill to</h1>
         <ul>
           {backendList.map((s) => (
@@ -241,12 +247,12 @@ export default function BillsPage() {
   }
 
   return (
-    <main>
+    <main className="settings-page settings-page--flow">
       <h1>Bills</h1>
       <p>
         <button type="button" onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button>{' '}
         <button type="button" onClick={() => (backendList.length === 1 ? setAddingFor(backendList[0].backendId) : setPickingBackend(true))} disabled={backendList.length === 0}>Add bill</button>{' '}
-        <button type="button" onClick={exportAll} disabled={bills.length === 0}>Export all to calendar</button>{' '}
+        {!demoMode && <button type="button" onClick={exportAll} disabled={bills.length === 0}>Export all to calendar</button>}{' '}
         <button type="button" onClick={() => navigate('/more')}>Back to More</button>
       </p>
 
@@ -283,7 +289,7 @@ export default function BillsPage() {
                   {tab !== 'PAUSED' && <button type="button" disabled={busyId === b.billId} onClick={() => skip(b)}>Skip</button>}
                   <button type="button" onClick={() => setEditing(b)}>Edit</button>
                   <button type="button" disabled={busyId === b.billId} onClick={() => togglePause(b)}>{b.active ? 'Pause' : 'Resume'}</button>
-                  <button type="button" onClick={() => exportOne(b)}>Export</button>
+                  {!demoMode && <button type="button" onClick={() => exportOne(b)}>Export</button>}
                   <button type="button" disabled={busyId === b.billId} onClick={() => remove(b)}>Delete</button>
                 </div>
               </li>

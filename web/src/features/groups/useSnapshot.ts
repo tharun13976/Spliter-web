@@ -52,5 +52,15 @@ export function useSnapshot(backendId: string | undefined, groupId: string | und
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [backendId, groupId]);
 
+  // Refetch when the tab becomes visible again, if the data is more than 30 s old.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && (!updatedAt || Date.now() - updatedAt > 30_000)) void refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updatedAt, refresh]);
+
   return { snapshot, updatedAt, error, loading, refresh, client, session };
 }

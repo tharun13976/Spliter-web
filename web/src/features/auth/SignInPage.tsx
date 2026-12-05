@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BackendField } from './BackendField';
 import { SpliterClient, SpliterError } from '@/api/client';
 import { isValidEmail, normalizeEmail } from '@/core/rules';
@@ -13,11 +13,13 @@ type Step = { name: 'backend' } | { name: 'credentials'; url: string };
 export default function SignInPage() {
   const [step, setStep] = useState<Step>({ name: 'backend' });
   const [params] = useSearchParams();
-  const invite = params.get('invite') ?? undefined;
+  const location = useLocation();
+  const inviteState = location.state as { invite?: string } | null;
+  const invite = params.get('invite') ?? inviteState?.invite;
 
   if (step.name === 'backend') {
     return (
-      <main>
+      <main className="auth-page">
         <h1>Sign in</h1>
         <BackendField onReady={(url) => setStep({ name: 'credentials', url })} />
         <p><Link to="/sign-up">New here? Create an account</Link></p>
@@ -61,7 +63,7 @@ function Credentials({ url, invite }: { url: string; invite?: string }) {
   }
 
   return (
-    <main>
+    <main className="auth-page">
       <h1>Sign in</h1>
       <label htmlFor="signin-email">Email</label>
       <input id="signin-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

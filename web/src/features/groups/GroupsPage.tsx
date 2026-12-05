@@ -10,9 +10,9 @@ export default function GroupsPage() {
   );
 
   return (
-    <main>
+    <main className="groups-page">
       <h1>Groups</h1>
-      <p>
+      <p className="page-actions">
         <button type="button" onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button>
         {FEATURE_FLAGS.createGroup && <Link to="/create-group">Create a group</Link>}
       </p>
@@ -22,13 +22,20 @@ export default function GroupsPage() {
       {groups.length === 0 ? (
         <p>You aren't in any groups yet.</p>
       ) : (
-        <ul>
+        <ul className="group-list">
           {groups.map((g) => (
             <li key={`${g.backendId}:${g.groupId}`}>
-              <Link to={`/groups/${g.backendId}/${g.groupId}/balances`}>
-                {g.name}
+              <Link className="group-card" to={`/groups/${g.backendId}/${g.groupId}/balances`}>
+                <span className="group-card__avatar" aria-hidden="true">{g.name.slice(0, 1).toUpperCase()}</span>
+                <span className="group-card__body">
+                  <strong className="group-card__name">{g.name}</strong>
+                  <span className="group-card__meta">{g.role}{g.locked ? ' · Locked' : ''} · {formatRupees(g.spentPaise)} this cycle</span>
+                </span>
+                <span className="group-card__balance">
+                  <small>Your balance</small>
+                  <strong className={g.myBalancePaise < 0 ? 'neg' : g.myBalancePaise > 0 ? 'pos' : ''}>{formatRupees(g.myBalancePaise)}</strong>
+                </span>
               </Link>
-              {' — '}{g.role}{g.locked ? ' · Locked' : ''} · {formatRupees(g.spentPaise)} this cycle · your balance {formatRupees(g.myBalancePaise)}
             </li>
           ))}
         </ul>

@@ -63,9 +63,9 @@ export default function GroupShell() {
   }
 
   return (
-    <main>
-      <header>
-        <button type="button" onClick={() => navigate('/groups')} aria-label="Back to groups">← Groups</button>
+    <main className="group-shell">
+      <header className="group-header">
+        <button type="button" className="button button--quiet button--small" onClick={() => navigate('/groups')} aria-label="Back to groups">← Groups</button>
         <h1>{snapshot.group.name}</h1>
         <p>
           {snapshot.me.role}
@@ -73,6 +73,7 @@ export default function GroupShell() {
           {' · '}
           {updatedCaption(updatedAt)}
         </p>
+        <div className="group-header__actions">
         {canLockGroup(ctx) && (
           <p>
             <button type="button" disabled={lockBusy} onClick={toggleLock}>
@@ -80,14 +81,16 @@ export default function GroupShell() {
             </button>
           </p>
         )}
+        <button type="button" className="button button--quiet button--small" disabled={loading} onClick={refresh}>{loading ? 'Refreshing…' : 'Refresh'}</button>
+        </div>
         {lockError && <p role="alert">{lockError}</p>}
         {error && <p role="alert">{error} <button type="button" onClick={refresh}>Retry</button></p>}
       </header>
-      <nav aria-label="Group">
-        <NavLink to="balances" end>Balances</NavLink>{' · '}
-        <NavLink to="expenses">Expenses</NavLink>{' · '}
-        <NavLink to="payments">Payments</NavLink>{' · '}
-        <NavLink to="members">Members</NavLink>{' · '}
+      <nav className="group-tabs" aria-label="Group">
+        <NavLink to="balances" end>Balances</NavLink>
+        <NavLink to="expenses">Expenses</NavLink>
+        <NavLink to="payments">Payments</NavLink>
+        <NavLink to="members">Members</NavLink>
         <NavLink to="settings">Settings</NavLink>
       </nav>
       <Outlet context={{ backendId, groupId, snapshot, ctx, client: client!, refresh } satisfies GroupOutletContext} />

@@ -102,3 +102,23 @@ export const demoHomeGroup = (): HomeGroup => ({
   activeMembers: demoMembers.filter((m) => m.status === 'Active').length,
   myBalancePaise: 0, // recomputed by balances helper when needed; Home shows it informationally only
 });
+
+const initialDemoMembers = demoMembers.map((member) => ({ ...member }));
+const initialDemoGroup = { ...demoGroup };
+const copyTxn = (txn: Txn): Txn => ({ ...txn, splitAmong: [...txn.splitAmong], splitValues: { ...txn.splitValues } });
+const initialDemoTxns = demoTxns.map(copyTxn);
+const initialDemoLedgerTxns = demoLedgerTxns.map(copyTxn);
+const initialDemoBudgets = demoBudgets.map((budget) => ({ ...budget }));
+const initialDemoBills = demoBills.map((bill) => ({ ...bill, remindBeforeDays: [...bill.remindBeforeDays] }));
+
+export function resetDemoData(): void {
+  demoMembers.splice(0, demoMembers.length, ...initialDemoMembers.map((member) => ({ ...member })));
+  Object.assign(demoGroup, initialDemoGroup);
+  demoTxns.splice(0, demoTxns.length, ...initialDemoTxns.map(copyTxn));
+  demoLedgerTxns.splice(0, demoLedgerTxns.length, ...initialDemoLedgerTxns.map(copyTxn));
+  demoBudgets.splice(0, demoBudgets.length, ...initialDemoBudgets.map((budget) => ({ ...budget })));
+  demoBills.splice(0, demoBills.length, ...initialDemoBills.map((bill) => ({ ...bill, remindBeforeDays: [...bill.remindBeforeDays] })));
+  demoBillPayments.length = 0;
+  demoNextTxnId = 6;
+  demoNextLedgerId = 5;
+}

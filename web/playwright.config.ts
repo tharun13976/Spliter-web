@@ -4,14 +4,14 @@ export default defineConfig({
   testDir: './src/test/e2e',
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
-  reporter: 'html',
+  reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
+    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173',
+    url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
   },
   projects: [
@@ -22,6 +22,10 @@ export default defineConfig({
     {
       name: 'Pixel',
       use: { ...devices['Pixel 7'] },
+    },
+    {
+      name: 'Desktop',
+      use: { ...devices['Desktop Chrome'] },
     },
   ],
 });

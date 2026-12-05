@@ -68,6 +68,29 @@ export async function dbClearAll(): Promise<void> {
   })));
 }
 
+/** Clear only Spliter-owned browser storage, leaving unrelated origin data untouched. */
+export async function clearSpliterLocalData(): Promise<void> {
+  const failures: unknown[] = [];
+  try { await dbClearAll(); } catch (error) { failures.push(error); }
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith('spliter.')) localStorage.removeItem(key);
+      }
+    }
+  } catch (error) { failures.push(error); }
+
+  if (typeof caches !== 'undefined') {
+    try {
+      const names = await caches.keys();
+      await Promise.all(names.filter(name => name.startsWith('spliter-')).map(name => caches.delete(name)));
+    } catch (error) { failures.push(error); }
+  }
+
+  if (failures.length > 0) throw new Error('Some Spliter browser storage could not be cleared');
+}
+
 /** Cached remote reply with an "Updated X ago" timestamp (AGENT_BUILD_SPEC.md §3.3). */
 export interface CachedEntry<T> { data: T; updatedAt: number }
 export const cacheKeyHome = (backendId: string) => `home:${backendId}`;

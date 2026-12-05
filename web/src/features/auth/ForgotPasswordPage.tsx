@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
 
   if (step.name === 'backend') {
     return (
-      <main>
+      <main className="auth-page">
         <h1>Reset your password</h1>
         <BackendField onReady={(url) => setStep({ name: 'email', url })} />
         <p><Link to="/sign-in">Back to sign in</Link></p>
@@ -63,7 +63,7 @@ function EmailStep(props: {
     }
   }
   return (
-    <main>
+    <main className="auth-page">
       <h1>Reset your password</h1>
       <label htmlFor="reset-email">Email</label>
       <input id="reset-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -82,7 +82,7 @@ function CodeStep(props: { email: string; busy: boolean; error: string | null; s
     props.onNext(digits);
   }
   return (
-    <main>
+    <main className="auth-page">
       <h1>Check your email</h1>
       <p>We sent a 6-digit code to {props.email} if that address has an account.</p>
       <label htmlFor="reset-code">Code</label>
@@ -118,7 +118,7 @@ function NewPasswordStep(props: {
     }
   }
   return (
-    <main>
+    <main className="auth-page">
       <h1>New password</h1>
       <p>This signs you in and ends every other session.</p>
       <label htmlFor="reset-password">New password</label>

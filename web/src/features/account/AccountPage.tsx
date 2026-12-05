@@ -27,7 +27,7 @@ export default function AccountPage() {
 
   if (!backendId || !session) {
     return (
-      <main>
+      <main className="settings-page settings-page--flow">
         <h1>Account</h1>
         <p>You're not signed in.</p>
       </main>
@@ -83,7 +83,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main>
+    <main className="settings-page settings-page--flow">
       <h1>Account</h1>
       <p>Signed in as {session.email}</p>
       {error && <p role="alert">{error}</p>}

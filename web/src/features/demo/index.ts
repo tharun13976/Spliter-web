@@ -10,7 +10,7 @@ import { useCurrentBackendStore } from '@/store/currentBackend';
 import { useSessionStore } from '@/store/session';
 import { useSpacesStore } from '@/store/spaces';
 import { demoClient } from './DemoClient';
-import { DEMO_BACKEND_ID, DEMO_GROUP_ID, demoGroup, demoMembers } from './data';
+import { DEMO_BACKEND_ID, DEMO_GROUP_ID, DEMO_LEDGER_ID, demoGroup, demoMembers, resetDemoData } from './data';
 
 export { DEMO_BACKEND_ID } from './data';
 
@@ -19,6 +19,7 @@ export function isDemoBackend(backendId: string | null | undefined): boolean {
 }
 
 export async function startDemo(): Promise<void> {
+  resetDemoData();
   clientRegistry.register(DEMO_BACKEND_ID, demoClient);
   await useSessionStore.getState().upsert({
     backendId: DEMO_BACKEND_ID,
@@ -27,7 +28,10 @@ export async function startDemo(): Promise<void> {
     salt: '',
     sessionToken: 'demo-session',
     account: { accountId: 'demo-you', email: 'demo@example.com', displayName: demoMembers[0].name, avatar: '🙂', color: '#6366f1', prefs: {} },
-    memberships: [{ userId: 'demo-you', groupId: DEMO_GROUP_ID, groupName: demoGroup.name, role: 'Admin', isAdmin: true, kind: 'GROUP' }],
+    memberships: [
+      { userId: 'demo-you', groupId: DEMO_GROUP_ID, groupName: demoGroup.name, role: 'Admin', isAdmin: true, kind: 'GROUP' },
+      { userId: 'self', groupId: DEMO_LEDGER_ID, groupName: 'Ledger', role: 'Admin', isAdmin: true, kind: 'PERSONAL' },
+    ],
   });
   await useCurrentBackendStore.getState().set(DEMO_BACKEND_ID);
   await useSpacesStore.getState().setSelected(null);
@@ -37,5 +41,8 @@ export async function exitDemo(): Promise<void> {
   clientRegistry.drop(DEMO_BACKEND_ID);
   await useSessionStore.getState().remove(DEMO_BACKEND_ID);
   if (useCurrentBackendStore.getState().backendId === DEMO_BACKEND_ID) await useCurrentBackendStore.getState().set(null);
+  const spaces = useSpacesStore.getState();
+  if (spaces.lastAdd?.backendId === DEMO_BACKEND_ID) await spaces.clearLastAdd();
   await useSpacesStore.getState().setSelected(null);
+  resetDemoData();
 }

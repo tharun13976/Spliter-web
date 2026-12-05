@@ -10,12 +10,15 @@ import { useCurrentBackendStore } from '@/store/currentBackend';
 import { getStoredTheme, getStoredAccent } from '@/store/preferences';
 import { dbGet, dbSet } from '@/store/database';
 import { isDemoBackend } from '@/features/demo';
+import { listMessages } from '@/store/messageCache';
+import { useSpacesStore } from '@/store/spaces';
 
 const LAST_BACKUP_KEY = 'lastBackupAt';
 
 export default function BackupPage() {
   const sessions = useSessionStore((s) => s.sessions);
   const currentBackendId = useCurrentBackendStore((s) => s.backendId);
+  const selectedSpace = useSpacesStore((s) => s.selected);
   const [passphrase, setPassphrase] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -43,10 +46,14 @@ export default function BackupPage() {
       const memberships: BackupMembership[] = accounts.flatMap((s) =>
         s.memberships.map((m) => ({ userId: m.userId, baseUrl: s.scriptUrl, groupId: m.groupId, groupName: m.groupName, isAdmin: m.isAdmin, role: m.role, personal: m.kind === 'PERSONAL' })),
       );
+      const activeUserId = selectedSpace && !isDemoBackend(selectedSpace.backendId)
+        ? selectedSpace.userId
+        : accounts.find((s) => s.backendId === currentBackendId)?.memberships[0]?.userId ?? memberships[0]?.userId ?? '';
       const file: BackupFile = {
-        v: 4, exportedAt: Date.now(), activeUserId: currentBackendId ?? accounts[0]?.backendId ?? '',
+        v: 4, exportedAt: Date.now(), activeUserId,
         memberships, accounts: accounts.map((s) => ({ baseUrl: s.scriptUrl, email: s.email })),
         theme: { theme: getStoredTheme(), accent: getStoredAccent() },
+        messageMarks: await listMessages(),
       };
       const text = await encryptBackup(file, passphrase);
       const blob = new Blob([text], { type: 'text/plain' });
@@ -67,7 +74,7 @@ export default function BackupPage() {
   }
 
   return (
-    <main>
+    <main className="settings-page settings-page--flow">
       <h1>Backup</h1>
       {warning && <p role="alert">{warning}</p>}
       <p>Creates an encrypted <code>.spliter</code> file with your signed-in backends, email addresses, memberships and theme. It never includes passwords, session tokens, your PIN, or consent choices.</p>

@@ -5,7 +5,8 @@
  * `createGroup({kind:'PERSONAL'})` with no PIN and exactly one member.
  */
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { BackLink } from '@/ui/BackLink';
 import { BackendField } from '@/features/auth/BackendField';
 import { ConsentFields } from '@/features/auth/ConsentFields';
 import { completeAuth } from '@/features/auth/completeAuth';
@@ -29,19 +30,19 @@ export default function LedgerSetupPage() {
 
   if (step.name === 'intro') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Set up {LEDGER}</h1>
         <p>{LEDGER} keeps your personal income and expenses on their own Google Sheet, completely separate from any shared group — nobody else can see it.</p>
         <p>You'll need your own Apps Script Web App deployment (a free Google Sheet + script, under 5 minutes to set up). If you haven't deployed one yet, use the same script you'd use for a group; just don't share this one's URL with anyone else.</p>
         <button type="button" onClick={() => setStep({ name: 'backend' })}>Continue</button>
-        <p><Link to="/ledger">Back</Link></p>
+        <p><BackLink fallback="/ledger" /></p>
       </main>
     );
   }
 
   if (step.name === 'backend') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Your {LEDGER} address</h1>
         <BackendField onReady={(url, ping) => {
           if (!modeAllowsPersonal(ping)) {
@@ -50,7 +51,7 @@ export default function LedgerSetupPage() {
           }
           setStep({ name: 'auth', url, ping });
         }} />
-        <p><Link to="/ledger">Back</Link></p>
+        <p><BackLink fallback="/ledger" /></p>
       </main>
     );
   }
@@ -146,7 +147,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
 
   if (stage === 'email') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Sign in to this Ledger backend</h1>
         <label htmlFor="ls-email">Email</label>
         <input id="ls-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -158,7 +159,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
 
   if (stage === 'password') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Sign in</h1>
         <p>{email}</p>
         <label htmlFor="ls-password">Password</label>
@@ -171,7 +172,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
 
   if (stage === 'code') {
     return (
-      <main>
+      <main className="flow-page">
         <h1>Check your email</h1>
         <p>We sent a 6-digit code to {email}. It's valid for 10 minutes.</p>
         <label htmlFor="ls-code">Code</label>
@@ -184,7 +185,7 @@ function AuthStep({ url, onDone }: { url: string; onDone: (backendId: string, se
   }
 
   return (
-    <main>
+    <main className="flow-page">
       <h1>Set up your account</h1>
       <label htmlFor="ls-name">Display name</label>
       <input id="ls-name" autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
@@ -229,7 +230,7 @@ function CreateStep({ backendId, url, session }: { backendId: string; url: strin
   }
 
   return (
-    <main>
+    <main className="flow-page">
       <h1>You're signed in</h1>
       <p>Next, we'll create your private {LEDGER} on this sheet. No PIN is needed — it's just for you.</p>
       {error && <p role="alert">{error}</p>}

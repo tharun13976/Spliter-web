@@ -3,7 +3,7 @@
  * an index when no topic (or an unknown one) is given.
  */
 import { Link, useParams } from 'react-router-dom';
-import { HELP_TOPICS, findHelpTopic } from './helpTopics';
+import { visibleHelpTopics, findHelpTopic } from './helpTopics';
 
 export default function HelpPage() {
   const { topic } = useParams();
@@ -11,10 +11,10 @@ export default function HelpPage() {
 
   if (!topic || !found) {
     return (
-      <main>
+      <main className="settings-page settings-page--flow">
         <h1>Help</h1>
         <ul>
-          {HELP_TOPICS.map((t) => (
+          {visibleHelpTopics().map((t) => (
             <li key={t.slug}><Link to={`/help/${t.slug}`}>{t.title}</Link></li>
           ))}
         </ul>
@@ -23,7 +23,7 @@ export default function HelpPage() {
   }
 
   return (
-    <main>
+    <main className="settings-page settings-page--flow">
       <h1>{found.title}</h1>
       <p>{found.body}</p>
       <p><Link to="/help">Back to Help</Link></p>

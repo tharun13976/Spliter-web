@@ -8,8 +8,13 @@ import type { Member, SplitType, Txn } from '@/api/spliter-api';
 import { formatRupees, parseRupees } from '@/core/money';
 import { defaultSplitValues, splitPreview, splitProblem } from '@/core/splits';
 
-const PAYMENT_APPS = ['GPAY', 'PHONEPE', 'PAYTM', 'BHIM', 'AMAZONPAY', 'CRED', 'WHATSAPP', 'BANK_APP', 'OTHER_UPI', 'CASH', 'CARD', 'OTHER'] as const;
+export const PAYMENT_APPS = ['GPAY', 'PHONEPE', 'PAYTM', 'BHIM', 'AMAZONPAY', 'CRED', 'WHATSAPP', 'BANK_APP', 'OTHER_UPI', 'CASH', 'CARD', 'OTHER'] as const;
 const SPLIT_TYPES: SplitType[] = ['EQUAL', 'EXACT', 'PERCENT', 'SHARES'];
+
+function splitInputValue(type: SplitType, value: number | undefined): string {
+  if (type === 'SHARES') return String(value ?? 0);
+  return String((value ?? 0) / 100);
+}
 
 export interface ExpenseFormValues {
   date: string; item: string; amountPaise: number; paidBy: string; splitAmong: string[];
@@ -39,6 +44,9 @@ export function ExpenseForm({
   const [splitAmong, setSplitAmong] = useState<string[]>(initial?.splitAmong ?? eligibleIds);
   const [splitType, setSplitType] = useState<SplitType>(initial?.splitType ?? 'EQUAL');
   const [splitValues, setSplitValues] = useState<Record<string, number>>(initial?.splitValues ?? {});
+  const [splitInputText, setSplitInputText] = useState<Record<string, string>>(() =>
+    Object.fromEntries((initial?.splitAmong ?? eligibleIds).map((id) => [id, splitInputValue(initial?.splitType ?? 'EQUAL', initial?.splitValues?.[id])])),
+  );
   const [paymentMode, setPaymentMode] = useState<'ONLINE' | 'MANUAL'>(initial?.paymentMode ?? 'MANUAL');
   const [paymentApp, setPaymentApp] = useState(initial?.paymentApp ?? '');
   const [paymentAppName, setPaymentAppName] = useState(initial?.paymentAppName ?? '');
@@ -47,20 +55,30 @@ export function ExpenseForm({
 
   const amountPaise = parseRupees(amountText) ?? 0;
 
+  function setDefaultSplit(type: SplitType, ids: string[], totalPaise: number) {
+    const values = defaultSplitValues(type, ids, totalPaise);
+    setSplitValues(values);
+    setSplitInputText(Object.fromEntries(ids.map((id) => [id, splitInputValue(type, values[id])])));
+  }
   function changeSplitType(type: SplitType) {
     setSplitType(type);
-    setSplitValues(defaultSplitValues(type, splitAmong, amountPaise));
+    setDefaultSplit(type, splitAmong, amountPaise);
   }
   function resetEvenly() {
-    setSplitValues(defaultSplitValues(splitType, splitAmong, amountPaise));
+    setDefaultSplit(splitType, splitAmong, amountPaise);
   }
   function toggleMember(id: string) {
     const next = splitAmong.includes(id) ? splitAmong.filter((x) => x !== id) : [...splitAmong, id];
     setSplitAmong(next);
-    setSplitValues(defaultSplitValues(splitType, next, amountPaise));
+    setDefaultSplit(splitType, next, amountPaise);
   }
-  function selectAll() { setSplitAmong(eligibleIds); setSplitValues(defaultSplitValues(splitType, eligibleIds, amountPaise)); }
-  function selectNone() { setSplitAmong([]); setSplitValues({}); }
+  function selectAll() { setSplitAmong(eligibleIds); setDefaultSplit(splitType, eligibleIds, amountPaise); }
+  function selectNone() { setSplitAmong([]); setSplitValues({}); setSplitInputText({}); }
+
+  function changeAmount(text: string) {
+    setAmountText(text);
+    if (splitType !== 'EQUAL') setDefaultSplit(splitType, splitAmong, parseRupees(text) ?? 0);
+  }
 
   const preview = amountPaise > 0 ? splitPreview(amountPaise, splitAmong, splitType, splitValues) : {};
   const problem = amountPaise <= 0 ? 'Enter an amount greater than 0'
@@ -73,75 +91,33 @@ export function ExpenseForm({
   }
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      {initial && <p>Editing expense</p>}
-      <label htmlFor="expense-date">Date</label>
-      <input id="expense-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+    <form className="expense-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      {initial && <p className="form-note">Editing expense</p>}
+      <section className="form-card">
+        <label htmlFor="expense-item">What was it for?</label>
+        <input id="expense-item" placeholder="Item (e.g. Dinner, Cab)" value={item} onChange={(e) => setItem(e.target.value)} />
 
-      <label htmlFor="expense-item">What was it for?</label>
-      <input id="expense-item" value={item} onChange={(e) => setItem(e.target.value)} />
+        <label htmlFor="expense-amount">Amount</label>
+        <input id="expense-amount" placeholder="Amount" inputMode="decimal" value={amountText} onChange={(e) => changeAmount(e.target.value)} />
 
-      <label htmlFor="expense-amount">Amount</label>
-      <input id="expense-amount" inputMode="decimal" value={amountText} onChange={(e) => { setAmountText(e.target.value); setSplitValues((v) => (splitType === 'EQUAL' ? v : defaultSplitValues(splitType, splitAmong, parseRupees(e.target.value) ?? 0))); }} />
+        <label htmlFor="expense-date">Date</label>
+        <input id="expense-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      </section>
 
-      <label htmlFor="expense-paidby">Paid by</label>
-      <select id="expense-paidby" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
-        {eligible.map((m) => <option key={m.userId} value={m.userId}>{m.name}</option>)}
-      </select>
+      <section className="form-card">
+        <h2 className="form-card__title">Who paid?</h2>
+        <label htmlFor="expense-paidby">Paid by</label>
+        <select id="expense-paidby" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
+          {eligible.map((m) => <option key={m.userId} value={m.userId}>{m.name}</option>)}
+        </select>
+      </section>
 
-      <fieldset>
-        <legend>Split between</legend>
-        <button type="button" onClick={selectAll}>All</button>
-        <button type="button" onClick={selectNone}>None</button>
-        {eligible.map((m) => (
-          <label key={m.userId}>
-            <input type="checkbox" checked={splitAmong.includes(m.userId)} onChange={() => toggleMember(m.userId)} />
-            {m.name}
-          </label>
-        ))}
-      </fieldset>
-
-      <fieldset>
-        <legend>Split type</legend>
-        {SPLIT_TYPES.map((t) => (
-          <label key={t}>
-            <input type="radio" name="splitType" checked={splitType === t} onChange={() => changeSplitType(t)} />
-            {t[0] + t.slice(1).toLowerCase()}
-          </label>
-        ))}
-        {splitType !== 'EQUAL' && <button type="button" onClick={resetEvenly}>Reset evenly</button>}
-      </fieldset>
-
-      {splitAmong.length > 0 && (
-        <ul>
-          {splitAmong.map((id) => {
-            const name = eligible.find((m) => m.userId === id)?.name ?? id;
-            if (splitType === 'EQUAL') return <li key={id}>{name}: {formatRupees(preview[id] ?? 0)}</li>;
-            return (
-              <li key={id}>
-                {name}:{' '}
-                <input
-                  aria-label={`${splitType === 'PERCENT' ? 'Percent' : splitType === 'SHARES' ? 'Shares' : 'Amount'} for ${name}`}
-                  inputMode="decimal"
-                  value={splitType === 'PERCENT' ? ((splitValues[id] ?? 0) / 100).toString() : (splitType === 'EXACT' ? ((splitValues[id] ?? 0) / 100).toString() : (splitValues[id] ?? 0).toString())}
-                  onChange={(e) => {
-                    const raw = Number(e.target.value);
-                    const stored = splitType === 'PERCENT' ? Math.round(raw * 100) : splitType === 'EXACT' ? Math.round(raw * 100) : Math.round(raw);
-                    setSplitValues((v) => ({ ...v, [id]: Number.isFinite(stored) ? stored : 0 }));
-                  }}
-                  style={{ width: '5em' }}
-                />
-                {' '}= {formatRupees(preview[id] ?? 0)}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <fieldset>
-        <legend>Paid via</legend>
-        <label><input type="radio" name="paymentMode" checked={paymentMode === 'MANUAL'} onChange={() => setPaymentMode('MANUAL')} /> Manual / cash</label>
-        <label><input type="radio" name="paymentMode" checked={paymentMode === 'ONLINE'} onChange={() => setPaymentMode('ONLINE')} /> Online</label>
+      <fieldset className="form-card">
+        <legend>Paid via (optional)</legend>
+        <div className="chip-group">
+          <label className="chip"><input type="radio" name="paymentMode" checked={paymentMode === 'MANUAL'} onChange={() => setPaymentMode('MANUAL')} /> Manual / cash</label>
+          <label className="chip"><input type="radio" name="paymentMode" checked={paymentMode === 'ONLINE'} onChange={() => setPaymentMode('ONLINE')} /> Online</label>
+        </div>
         {paymentMode === 'ONLINE' && (
           <>
             <label htmlFor="expense-app">App</label>
@@ -158,11 +134,63 @@ export function ExpenseForm({
             <input id="expense-ref" value={paymentRef} onChange={(e) => setPaymentRef(e.target.value)} />
           </>
         )}
+        <p className="form-hint">{paymentMode === 'ONLINE' ? 'Saved as an ONLINE entry' : 'Saved as a MANUAL entry'}</p>
+      </fieldset>
+
+      <fieldset className="form-card">
+        <legend>Split between</legend>
+        <div className="form-card__actions">
+          <button type="button" className="link-button" onClick={selectAll}>All</button>
+          <button type="button" className="link-button" onClick={selectNone}>None</button>
+        </div>
+        <fieldset className="chip-group chip-group--bare">
+          <legend className="sr-only">Split type</legend>
+          {SPLIT_TYPES.map((t) => (
+            <label key={t} className="chip">
+              <input type="radio" name="splitType" checked={splitType === t} onChange={() => changeSplitType(t)} />
+              {t[0] + t.slice(1).toLowerCase()}
+            </label>
+          ))}
+        </fieldset>
+        {splitType !== 'EQUAL' && <button type="button" className="link-button" onClick={resetEvenly}>Reset evenly</button>}
+        <p className="form-hint">{splitType === 'EQUAL' ? 'Everyone ticked pays the same.' : splitType === 'EXACT' ? 'Enter the exact amount each person pays.' : splitType === 'PERCENT' ? 'Enter each person\u2019s percentage.' : 'Enter shares per person.'}</p>
+        <ul className="split-list">
+          {eligible.map((m) => {
+            const on = splitAmong.includes(m.userId);
+            return (
+              <li key={m.userId} className="split-row">
+                <label className="split-row__who">
+                  <input type="checkbox" checked={on} onChange={() => toggleMember(m.userId)} />
+                  <span className="avatar" aria-hidden="true">{m.name.slice(0, 1).toUpperCase()}</span>
+                  <span>{m.name}</span>
+                </label>
+                {on && splitType === 'EQUAL' && <span className="split-row__amt">{formatRupees(preview[m.userId] ?? 0)}</span>}
+                {on && splitType !== 'EQUAL' && (
+                  <span className="split-row__amt">
+                    <input
+                      aria-label={`${splitType === 'PERCENT' ? 'Percent' : splitType === 'SHARES' ? 'Shares' : 'Amount'} for ${m.name}`}
+                      inputMode="decimal"
+                      value={splitInputText[m.userId] ?? splitInputValue(splitType, splitValues[m.userId])}
+                      onChange={(e) => {
+                        const text = e.target.value;
+                        setSplitInputText((current) => ({ ...current, [m.userId]: text }));
+                        const raw = Number(text);
+                        const stored = splitType === 'SHARES' ? Math.round(raw) : Math.round(raw * 100);
+                        setSplitValues((v) => ({ ...v, [m.userId]: Number.isFinite(stored) ? stored : 0 }));
+                      }}
+                    />
+                    = {formatRupees(preview[m.userId] ?? 0)}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </fieldset>
 
       {error && <p role="alert">{error}</p>}
-      {problem && <p>{problem}</p>}
-      <button type="submit" disabled={busy || !!problem}>{busy ? 'Saving…' : submitLabel}</button>
+      {problem && <p className="form-hint">{problem}</p>}
+      <button type="submit" className="button--primary form-submit" disabled={busy || !!problem}>{busy ? 'Saving…' : submitLabel}</button>
       {onCancel && <button type="button" onClick={onCancel}>Cancel</button>}
     </form>
   );

@@ -5,12 +5,13 @@
  * (`store/messageCache.ts`), never the original text or screenshot.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { SpliterError } from '@/api/client';
-import { formatRupees } from '@/core/money';
+import { formatRupees, parseRupees } from '@/core/money';
 import { parseAny } from '@/core/messages';
 import { afterRefund, refundCandidates, suggestPayerByAmount, suggestPayerByName } from '@/core/moneyIn';
 import { canEditTxn } from '@/core/permissions';
+import { dbGet, dbSet } from '@/store/database';
 import { useConsentStore } from '@/store/consent';
 import {
   addMessage, isDuplicateMessage, listMessages, removeMessage, updateMessage,
@@ -21,6 +22,7 @@ import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { useSessionStore } from '@/store/session';
 import type { GroupOutletContext } from '@/features/groups/GroupShell';
 
+const ALWAYS_SKIP_KEY = 'alwaysSkipCounterparties';
 type StatusFilter = 'TO_REVIEW' | 'ADDED' | 'SKIPPED' | 'ALL';
 type DirectionFilter = 'ALL' | MessageDirection;
 
@@ -37,6 +39,8 @@ export default function PaymentsTab() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('TO_REVIEW');
   const [directionFilter, setDirectionFilter] = useState<DirectionFilter>('ALL');
   const [search, setSearch] = useState('');
+  const [minText, setMinText] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
   const [pasteText, setPasteText] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -57,6 +61,9 @@ export default function PaymentsTab() {
   const visible = messages.filter((m) => {
     if (statusFilter !== 'ALL' && m.status !== statusFilter) return false;
     if (directionFilter !== 'ALL' && m.direction !== directionFilter) return false;
+    const minPaise = minText.trim() ? parseRupees(minText) : null;
+    if (minPaise !== null && m.amountPaise < minPaise) return false;
+    if (dateFrom && (m.date ?? '') < dateFrom) return false;
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       const hay = `${m.counterparty ?? ''} ${m.reference ?? ''} ${(m.amountPaise / 100).toFixed(2)}`.toLowerCase();
@@ -65,12 +72,25 @@ export default function PaymentsTab() {
     return true;
   });
 
+  const counts = { TO_REVIEW: 0, ADDED: 0, SKIPPED: 0, ALL: messages.length } as Record<StatusFilter, number>;
+  messages.forEach((m) => { counts[m.status] += 1; });
+
+  async function skipAllVisible() {
+    const pending = visible.filter((m) => m.status === 'TO_REVIEW');
+    if (pending.length === 0 || !confirm(`Skip ${pending.length} message${pending.length === 1 ? '' : 's'}?`)) return;
+    for (const m of pending) await updateMessage(m.id, { status: 'SKIPPED' });
+    await reload();
+  }
+
   async function ingest(text: string, source: ParsedMessage['source']) {
     setParseError(null);
     setNotice(null);
     const parsed = parseAny(text);
     if (!parsed.direction || !parsed.amountPaise) {
-      setParseError("Couldn't understand that message. Try pasting the full text, or add it manually.");
+      setPasteText(text);
+      setParseError(source === 'SCREENSHOT_SCAN'
+        ? "Read the screenshot, but couldn't find a payment amount in it. The text it found is in the box below — edit it and press Parse, or add the expense manually."
+        : "Couldn't find an amount and a debit/credit word in that text. Edit it in the box below and press Parse, or add the expense manually.");
       return;
     }
     const candidate: ParsedMessage = {
@@ -78,6 +98,8 @@ export default function PaymentsTab() {
       counterparty: parsed.counterparty, reference: parsed.ref, source, status: 'TO_REVIEW',
     };
     const existing = await listMessages();
+    const always = (await dbGet<string[]>('meta', ALWAYS_SKIP_KEY)) ?? [];
+    if (candidate.counterparty && always.includes(candidate.counterparty.toLowerCase())) candidate.status = 'SKIPPED';
     if (isDuplicateMessage(candidate, existing)) {
       setNotice('This looks like something already in the list, so it was not added again.');
       return;
@@ -90,7 +112,7 @@ export default function PaymentsTab() {
   async function handlePasteButton() {
     try {
       const text = await navigator.clipboard.readText();
-      if (text) { await ingest(text, 'PASTE'); return; }
+      if (text.trim()) { setPasteText(text); await ingest(text, 'PASTE'); return; }
     } catch { /* fall back to the text area below */ }
     setParseError('Paste the message text into the box below and press Parse.');
   }
@@ -104,16 +126,36 @@ export default function PaymentsTab() {
     setBusy('ocr');
     setParseError(null);
     try {
-      const specifier = 'tesseract.js';
-      const mod: { recognize: (f: File, lang: string) => Promise<{ data: { text: string } }> } = await import(/* @vite-ignore */ specifier);
-      const { data } = await mod.recognize(file, 'eng');
-      await ingest(data.text as string, 'SCREENSHOT_SCAN');
+      const { createWorker } = await import('tesseract.js');
+      const worker = await createWorker('eng', 1, {
+        workerPath: '/ocr/worker.min.js',
+        corePath: '/ocr',
+        langPath: '/ocr/lang',
+        gzip: true,
+      });
+      let data;
+      try {
+        ({ data } = await worker.recognize(file));
+      } finally {
+        await worker.terminate();
+      }
+      await ingest(data.text, 'SCREENSHOT_SCAN');
     } catch {
       setParseError("Couldn't read that screenshot automatically. On iPhone, touch and hold the text in the screenshot → Copy, then paste it into the box below.");
     } finally {
       setBusy(null);
       if (fileRef.current) fileRef.current.value = '';
     }
+  }
+
+  async function alwaysSkip(msg: ParsedMessage) {
+    const name = msg.counterparty?.toLowerCase();
+    if (!name) return;
+    const list = (await dbGet<string[]>('meta', ALWAYS_SKIP_KEY)) ?? [];
+    if (!list.includes(name)) await dbSet('meta', ALWAYS_SKIP_KEY, [...list, name]);
+    for (const m of messages.filter((x) => x.status === 'TO_REVIEW' && x.counterparty?.toLowerCase() === name)) await updateMessage(m.id, { status: 'SKIPPED' });
+    setNotice(`Future messages from ${msg.counterparty} will be skipped automatically.`);
+    await reload();
   }
 
   async function skip(id: string) {
@@ -196,12 +238,12 @@ export default function PaymentsTab() {
   const suggestionByAmount = (amountPaise: number) => suggestPayerByAmount(snapshot.suggestions.map((s) => ({ fromId: s.fromId, paise: s.paise })), amountPaise);
 
   return (
-    <section>
+    <section className="payments-tab">
       <h2>Payments</h2>
       <p>Paste a bank/UPI message, or upload a screenshot — read only in this browser, nothing is uploaded.</p>
 
-      <p>
-        <button type="button" onClick={handlePasteButton}>Paste a message</button>{' '}
+      <p className="page-actions">
+        <button type="button" onClick={handlePasteButton}>Paste a message</button>
         <button type="button" disabled={busy === 'ocr'} onClick={() => fileRef.current?.click()}>
           {busy === 'ocr' ? 'Reading…' : 'Upload screenshot'}
         </button>
@@ -210,28 +252,42 @@ export default function PaymentsTab() {
           onChange={(e) => { const f = e.target.files?.[0]; if (f) handleScreenshot(f); }}
         />
       </p>
-      <p>
-        <label htmlFor="paste-box">Or paste the text here</label><br />
-        <textarea id="paste-box" rows={3} style={{ width: '100%' }} value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
+      <p className="paste-box">
+        <label htmlFor="paste-box">Or paste the text here</label>
+        <textarea id="paste-box" rows={3} value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
         <button type="button" disabled={!pasteText.trim()} onClick={() => ingest(pasteText, 'PASTE')}>Parse</button>
       </p>
       {notice && <p>{notice}</p>}
-      {parseError && <p role="alert">{parseError}</p>}
+      {parseError && <p role="alert">{parseError} <Link to="/add">Add manually</Link></p>}
 
-      <fieldset>
+      <fieldset className="filter-group">
         <legend>Status</legend>
+        <span className="chip-row">
         {(['TO_REVIEW', 'ADDED', 'SKIPPED', 'ALL'] as StatusFilter[]).map((s) => (
-          <label key={s}><input type="radio" name="pay-status" checked={statusFilter === s} onChange={() => setStatusFilter(s)} /> {s.replace('_', ' ')}</label>
+          <label key={s} className="chip"><input type="radio" name="pay-status" checked={statusFilter === s} onChange={() => setStatusFilter(s)} /> {s.replace('_', ' ')} ({counts[s]})</label>
         ))}
+        </span>
       </fieldset>
-      <fieldset>
+      <fieldset className="filter-group">
         <legend>Direction</legend>
+        <span className="chip-row">
         {(['ALL', 'OUT', 'IN'] as DirectionFilter[]).map((d) => (
-          <label key={d}><input type="radio" name="pay-direction" checked={directionFilter === d} onChange={() => setDirectionFilter(d)} /> {d === 'ALL' ? 'All' : d === 'OUT' ? 'Money out' : 'Money in'}</label>
+          <label key={d} className="chip"><input type="radio" name="pay-direction" checked={directionFilter === d} onChange={() => setDirectionFilter(d)} /> {d === 'ALL' ? 'All' : d === 'OUT' ? 'Money out' : 'Money in'}</label>
         ))}
+        </span>
       </fieldset>
-      <label htmlFor="pay-search">Search</label>
-      <input id="pay-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Merchant, reference, amount…" />
+      <div className="filter-grid">
+      <div><label htmlFor="pay-search">Search</label>
+      <input id="pay-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Merchant, reference, amount…" /></div>
+
+      <div><label htmlFor="pay-min">Minimum amount (₹)</label>
+      <input id="pay-min" inputMode="decimal" value={minText} onChange={(e) => setMinText(e.target.value)} /></div>
+      <div><label htmlFor="pay-from">From date</label>
+      <input id="pay-from" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} /></div>
+      </div>
+      {statusFilter === 'TO_REVIEW' && visible.length > 1 && (
+        <p><button type="button" onClick={skipAllVisible}>Skip all {visible.length} shown</button></p>
+      )}
 
       <ul>
         {visible.map((msg) => (
@@ -263,6 +319,7 @@ export default function PaymentsTab() {
                   </>
                 )}
                 {' '}<button type="button" onClick={() => skip(msg.id)}>Skip</button>
+                {msg.counterparty && <>{' '}<button type="button" onClick={() => alwaysSkip(msg)}>Always skip {msg.counterparty}</button></>}
               </div>
             )}
             {msg.status === 'SKIPPED' && lastSkipped === msg.id && (

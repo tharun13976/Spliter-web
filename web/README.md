@@ -1,6 +1,6 @@
 # Spliter Web / PWA
 
-This directory is intentionally documentation-only until an implementation agent starts the rebuild.
+This directory contains the Spliter Web/PWA implementation and its verification tools.
 
 ## Mission
 
@@ -14,19 +14,19 @@ Read these files in this order:
 
 1. [`AGENT_BUILD_SPEC.md`](./AGENT_BUILD_SPEC.md) — authoritative implementation contract for the new web app.
 2. [`ACCEPTANCE_CHECKLIST.md`](./ACCEPTANCE_CHECKLIST.md) — phased build order and definition of done.
-3. [`../docs/V9_SHARED_SPEC.md`](../docs/V9_SHARED_SPEC.md) — v9 identity, invitations, and sheet-mode decisions.
-4. [`../docs/API.md`](../docs/API.md) — transport, flows, actions, limits, and errors.
-5. [`../docs/api/spliter-api.d.ts`](../docs/api/spliter-api.d.ts) — exact TypeScript request and response types.
-6. [`../docs/V8_SHARED_SPEC.md`](../docs/V8_SHARED_SPEC.md) — roles, sub-members, Ledger, bills, and payments rules still valid in v9. Ignore superseded username, recovery-code, old group-code, SPLITER1-3, and old invitation sections.
-7. [`../docs/FEATURES.md`](../docs/FEATURES.md) — Android screen and behavior reference.
-8. [`../docs/V9_WEB_PLAN.md`](../docs/V9_WEB_PLAN.md) and [`../docs/PWA_GUIDE.md`](../docs/PWA_GUIDE.md) — browser-specific expectations.
-9. [`../docs/test-vectors/`](../docs/test-vectors/) and [`../docs/pwa/`](../docs/pwa/) — shared expected values and tested TypeScript reference logic.
+3. [`needed/docs/V9_SHARED_SPEC.md`](./needed/docs/V9_SHARED_SPEC.md) — v9 identity, invitations, and sheet-mode decisions.
+4. [`needed/docs/API.md`](./needed/docs/API.md) — transport, flows, actions, limits, and errors.
+5. [`needed/docs/api/spliter-api.d.ts`](./needed/docs/api/spliter-api.d.ts) — exact TypeScript request and response types.
+6. [`needed/docs/V8_SHARED_SPEC.md`](./needed/docs/V8_SHARED_SPEC.md) — roles, sub-members, Ledger, bills, and payments rules still valid in v9. Ignore superseded username, recovery-code, old group-code, SPLITER1-3, and old invitation sections.
+7. [`needed/docs/FEATURES.md`](./needed/docs/FEATURES.md) — Android screen and behavior reference.
+8. [`needed/docs/V9_WEB_PLAN.md`](./needed/docs/V9_WEB_PLAN.md) and [`needed/docs/PWA_GUIDE.md`](./needed/docs/PWA_GUIDE.md) — browser-specific expectations.
+9. [`needed/docs/test-vectors/`](./needed/docs/test-vectors/) and [`needed/docs/pwa/`](./needed/docs/pwa/) — shared expected values and tested TypeScript reference logic.
 
 When documents disagree, use this precedence:
 
-1. `backend/Code.gs` and `docs/api/spliter-api.d.ts` for current wire/API behavior.
-2. `docs/V9_SHARED_SPEC.md` and `docs/API.md` for v9 identity/invite/sheet rules and public errors.
-3. `docs/V8_SHARED_SPEC.md` only for still-valid roles, sub-members, Ledger, bills, consent, and money-in/out behavior.
+1. `needed/backend/Code.gs` and `needed/docs/api/spliter-api.d.ts` for current wire/API behavior.
+2. `needed/docs/V9_SHARED_SPEC.md` and `needed/docs/API.md` for v9 identity/invite/sheet rules and public errors.
+3. `needed/docs/V8_SHARED_SPEC.md` only for still-valid roles, sub-members, Ledger, bills, consent, and money-in/out behavior.
 4. This directory's build specification for web UX and architecture.
 5. Android is a behavioral reference, not a requirement to reproduce Android-only platform APIs.
 
@@ -57,20 +57,17 @@ Do not implement any legacy username, recovery code, admin reset code, userId+to
 - ML Kit OCR → lazily loaded Tesseract.js or browser/OS text-selection guidance.
 - WorkManager → no background work dependency.
 
-## Existing commands for verification
+## Verification commands
 
-From the repository root:
+Run these commands from this `web/` directory:
 
 ```bash
-node backend/test/serve.js 8787
-node --experimental-strip-types docs/pwa/verify.ts http://localhost:8787/exec
-node backend/test/run.js
-node backend/test/invites.js
-node backend/test/expenses.js
-node backend/test/v8.js
+node scripts/backend-mock.cjs
+node scripts/backend-mock.cjs serve 8787
+node --experimental-strip-types needed/docs/pwa/verify.ts http://localhost:8787/exec
 ```
 
-The mock server exposes development-only email endpoints:
+The first command runs all four backend mock suites. Start the server in a separate terminal before running the live verifier. The mock exposes development-only email endpoints:
 
 ```text
 GET http://localhost:8787/debug/code?email=<email>
@@ -81,5 +78,5 @@ Never ship or reference these development endpoints in production code.
 
 ## Working rule
 
-Implement in `web/`. Keep pure domain logic React-free. Copy the proven logic from `../docs/pwa/` rather than reimplementing cryptography or invite codecs. Add a shared-vector test for every discovered calculation or parsing defect before fixing it.
+Keep pure domain logic React-free. Use the proven logic under `needed/docs/pwa/` rather than reimplementing cryptography or invite codecs. Add a shared-vector test for every discovered calculation or parsing defect before fixing it.
 

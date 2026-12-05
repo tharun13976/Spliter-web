@@ -4,7 +4,7 @@
  * from whatever group happens to be open — so a personal entry can never be misrouted to a group.
  */
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { Txn } from '@/api/spliter-api';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { clientRegistry, SpliterError } from '@/api/client';
@@ -73,25 +73,27 @@ export default function AddPage() {
 
   if (!sessionsHydrated || !prefillRead) return null;
 
+  const sameSpace = (a: Space | null, b: Space) => !!a && a.backendId === b.backendId && a.groupId === b.groupId;
+  const destinationChips = (
+    <div className="chip-row add-to" role="group" aria-label="Add to">
+      <span className="add-to__label">Add to</span>
+      {groupSpaces.map((s) => (
+        <button key={`${s.backendId}:${s.groupId}`} type="button" className="chip" aria-pressed={sameSpace(destination, s)} onClick={() => setDestination(s)}>{s.groupName}</button>
+      ))}
+      {FEATURE_FLAGS.personalLedger && ledgerSpace && (
+        <button type="button" className="chip" aria-pressed={sameSpace(destination, ledgerSpace)} onClick={() => setDestination(ledgerSpace)}>📒 My ledger</button>
+      )}
+    </div>
+  );
+
   if (!destination) {
     return (
       <main>
-        <h1>Add to</h1>
-        {groupSpaces.length === 0 && !ledgerSpace && <p>You aren't in any groups yet. Create or join one first.</p>}
-        <ul>
-          {groupSpaces.map((s) => (
-            <li key={`${s.backendId}:${s.groupId}`}>
-              <button type="button" onClick={() => setDestination(s)}>{s.groupName} ({s.role})</button>
-            </li>
-          ))}
-          {FEATURE_FLAGS.personalLedger && (
-            ledgerSpace ? (
-              <li><button type="button" onClick={() => setDestination(ledgerSpace)}>My Ledger</button></li>
-            ) : (
-              <li>My Ledger — set up your personal Ledger first</li>
-            )
-          )}
-        </ul>
+        <h1>Add</h1>
+        {groupSpaces.length === 0 && !ledgerSpace && <p>You aren't in any groups yet. {FEATURE_FLAGS.createGroup ? 'Create or join one first.' : 'Join one first.'}</p>}
+        {destinationChips}
+        {FEATURE_FLAGS.personalLedger && !ledgerSpace && <p className="form-hint">My Ledger — set up your personal Ledger first</p>}
+        <p className="form-hint">Pick where this entry goes.</p>
       </main>
     );
   }
@@ -99,7 +101,7 @@ export default function AddPage() {
   return (
     <main>
       <h1>Add to {destination.groupName}</h1>
-      <button type="button" onClick={() => setDestination(null)}>Change destination</button>
+      {destinationChips}
       {destination.kind === 'GROUP' ? (
         <GroupAddForm
           destination={destination}
@@ -136,6 +138,8 @@ function GroupAddForm({ destination, initial, onSaved }: { destination: Space; i
   const prefilled = initial ? { ...initial, paidBy: snapshot.me.userId, splitAmong: snapshot.members.filter((m) => m.role !== 'Sub' && m.status !== 'Declined').map((m) => m.userId) } : undefined;
 
   async function submit(values: ExpenseFormValues) {
+    const similar = snapshot!.transactions.find((t) => t.kind === 'EXPENSE' && t.amountPaise === values.amountPaise && t.date === values.date && t.paidBy === values.paidBy);
+    if (similar && !confirm(`A similar expense already exists ("${similar.item}", same amount, date and payer). Add this one anyway?`)) return;
     setBusy(true);
     setError(null);
     try {
@@ -154,6 +158,9 @@ function GroupAddForm({ destination, initial, onSaved }: { destination: Space; i
   }
 
   return (
+    <>
+    {snapshot.group.locked && <p className="notice" role="status">🔒 This group is locked, but you can still add entries as admin.</p>}
+    <p><Link to={`/groups/${destination.backendId}/${destination.groupId}/payments`}>Scan a screenshot or paste a bank message instead</Link></p>
     <ExpenseForm
       members={snapshot.members}
       currentUserId={snapshot.me.userId}
@@ -163,6 +170,7 @@ function GroupAddForm({ destination, initial, onSaved }: { destination: Space; i
       submitLabel="Save expense"
       onSubmit={submit}
     />
+    </>
   );
 }
 

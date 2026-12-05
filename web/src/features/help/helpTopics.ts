@@ -2,6 +2,8 @@
  * Single source for every Help topic (AGENT_BUILD_SPEC.md §15.5). `HelpTip` deep-links to
  * `/help/:topic` using these slugs; keep slugs stable since they may be linked from elsewhere.
  */
+import { FEATURE_FLAGS } from '@/config/featureFlags';
+
 export interface HelpTopic {
   slug: string;
   title: string;
@@ -18,8 +20,15 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { slug: 'lock-group', title: 'Lock group', body: 'A locked group stops Members from adding, editing or deleting expenses. Admins and Managers can still work, and settle-up payments always stay available.' },
   { slug: 'ledger', title: 'Ledger', body: 'Your personal Ledger is a separate sheet only you can see — never shared with a group. It tracks your own income and spending, with categories and monthly budgets.' },
   { slug: 'bill-reminders', title: 'Bill reminders', body: 'Bills can remind you before they are due. On the web this only works through your calendar: export a bill (or all bills) to a .ics file and add it to your calendar app, since browsers cannot reliably show background reminders.' },
+  { slug: 'settle-up', title: 'Settling up', body: 'Balances shows who should pay whom with the fewest transfers. Tap Mark as paid to record a payment with its date, an optional note and a UPI reference. It cancels the debt without counting as spending.' },
+  { slug: 'edit-delete', title: 'Editing and deleting', body: 'Admins and Managers can change any entry. Members can change their own. A locked group stops Members, and the entry sheet tells you why an entry cannot be changed.' },
+  { slug: 'backup', title: 'Backup and restore', body: 'A backup is an encrypted .spliter file with your signed-in accounts and memberships, protected by a passphrase you choose. It never contains passwords or session tokens. Back up at least once a month.' },
   { slug: 'why-a-sheet', title: 'Why a sheet?', body: 'Spliter has no server of its own: each group (and each personal Ledger) lives in a Google Sheet that you or your admin own and control. That keeps your data in your own Google account instead of ours.' },
 ];
 
+/** Topics shown in this build; the Ledger topic disappears with `FEATURE_FLAGS.personalLedger`. */
+export const visibleHelpTopics = (): readonly HelpTopic[] =>
+  FEATURE_FLAGS.personalLedger ? HELP_TOPICS : HELP_TOPICS.filter((t) => t.slug !== 'ledger');
+
 export const findHelpTopic = (slug: string | undefined): HelpTopic | undefined =>
-  HELP_TOPICS.find((t) => t.slug === slug);
+  visibleHelpTopics().find((t) => t.slug === slug);

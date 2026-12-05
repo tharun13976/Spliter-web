@@ -5,7 +5,7 @@
  */
 import { create } from 'zustand';
 import type { Role } from '../api/spliter-api';
-import { dbGet, dbSet } from './database';
+import { dbDelete, dbGet, dbSet } from './database';
 
 export type Space = {
   backendId: string;
@@ -26,6 +26,7 @@ interface SpacesState {
   hydrate: () => Promise<void>;
   setSelected: (space: Space | null) => Promise<void>;
   setLastAdd: (space: Space) => Promise<void>;
+  clearLastAdd: () => Promise<void>;
 }
 
 export const useSpacesStore = create<SpacesState>((set) => ({
@@ -42,10 +43,15 @@ export const useSpacesStore = create<SpacesState>((set) => ({
   setSelected: async (space) => {
     set({ selected: space });
     if (space) await dbSet('spaces', SELECTED_KEY, space);
+    else await dbDelete('spaces', SELECTED_KEY);
   },
   setLastAdd: async (space) => {
     set({ lastAdd: space });
     await dbSet('spaces', LAST_ADD_KEY, space);
+  },
+  clearLastAdd: async () => {
+    set({ lastAdd: null });
+    await dbDelete('spaces', LAST_ADD_KEY);
   },
 }));
 

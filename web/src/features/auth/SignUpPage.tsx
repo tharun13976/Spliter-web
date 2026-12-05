@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { BackendField } from './BackendField';
 import { ConsentFields } from './ConsentFields';
 import { SpliterClient, SpliterError } from '@/api/client';
@@ -21,11 +21,13 @@ export default function SignUpPage() {
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const invite = params.get('invite') ?? undefined;
+  const location = useLocation();
+  const inviteState = location.state as { invite?: string } | null;
+  const invite = params.get('invite') ?? inviteState?.invite;
 
   if (step.name === 'backend') {
     return (
-      <main>
+      <main className="auth-page">
         <h1>Create an account</h1>
         <BackendField onReady={(url) => setStep({ name: 'email', url })} />
         <p><Link to="/sign-in">Already have an account? Sign in</Link></p>
@@ -36,7 +38,7 @@ export default function SignUpPage() {
   if (step.name === 'email') {
     return <EmailStep url={step.url} onBusy={setBusy} onError={setError} busy={busy} error={error}
       onNeedCode={(email) => setStep({ name: 'code', url: step.url, email })}
-      onExists={() => navigate(`/sign-in${invite ? `?invite=${invite}` : ''}`)} />;
+      onExists={() => navigate('/sign-in', { state: { invite, backendUrl: step.url } })} />;
   }
 
   if (step.name === 'code') {
@@ -74,7 +76,7 @@ function EmailStep(props: {
   }
 
   return (
-    <main>
+    <main className="auth-page">
       <h1>Create an account</h1>
       <label htmlFor="signup-email">Email</label>
       <input id="signup-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -103,7 +105,7 @@ function CodeStep(props: {
   }
 
   return (
-    <main>
+    <main className="auth-page">
       <h1>Check your email</h1>
       <p>We sent a 6-digit code to {props.email}. It's valid for 10 minutes.</p>
       <label htmlFor="signup-code">Code</label>
@@ -155,7 +157,7 @@ function ProfileStep(props: {
   }
 
   return (
-    <main>
+    <main className="auth-page">
       <h1>Set up your account</h1>
       <label htmlFor="signup-name">Display name</label>
       <input id="signup-name" autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />

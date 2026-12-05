@@ -2,7 +2,7 @@
  * Reads and writes the encrypted backup file the Android app uses (SPLITER4), using only WebCrypto.
  * File = "SPLITER4" ":" base64(salt16 || iv12 || ciphertext || tag16). Key = PBKDF2-HMAC-SHA256(utf8 passphrase, salt, 210000, 32 bytes).
  * The header text is the AES-GCM additional authenticated data. Verified against docs/test-vectors/backup.json.
- * Adapted from web/docs/pwa/backup.ts (AGENT_BUILD_SPEC.md §2.3, §13.1). SPLITER4 only; older SPLITER1-3 files are rejected by callers.
+ * Adapted from needed/docs/pwa/backup.ts (AGENT_BUILD_SPEC.md §2.3, §13.1). SPLITER4 only; older SPLITER1-3 files are rejected by callers.
  *
  * A backup holds the memberships, the accounts to sign in to again (sheet address + email) and the theme. It never holds
  * passwords, sessions or consent.

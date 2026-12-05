@@ -1,5 +1,5 @@
 /**
- * Backend transport client. Adapted from `web/docs/pwa/spliterClient.ts` (AGENT_BUILD_SPEC.md §2.3, §4).
+ * Backend transport client. Adapted from `needed/docs/pwa/spliterClient.ts` (AGENT_BUILD_SPEC.md §2.3, §4).
  *
  * Plain fetch + WebCrypto, no dependencies. `text/plain` + no custom headers keeps every call a CORS
  * "simple request" (Apps Script cannot answer a preflight). Writes get a requestId automatically so a

@@ -1,7 +1,7 @@
 /**
  * Email and password rules for sign-up (same as AccountRules.kt and the backend's emailKey_/validEmail_).
  * The server only sees a derived proof, so password rules are enforced here. Verified by tests against
- * docs/test-vectors/emails.json and accounts.json. Adapted from web/docs/pwa/rules.ts (AGENT_BUILD_SPEC.md §2.3).
+ * docs/test-vectors/emails.json and accounts.json. Adapted from needed/docs/pwa/rules.ts (AGENT_BUILD_SPEC.md §2.3).
  */
 export const MIN_PASSWORD = 8, MAX_PASSWORD = 128;
 

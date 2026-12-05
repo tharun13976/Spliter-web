@@ -1,6 +1,6 @@
 # Android app ↔ Web parity analysis
 
-Compared: Android v9 (`app/`, reference `app/docs/FEATURES.md`) against `Spliter-web/web/` (React + TypeScript PWA).
+Compared: Android v9 (`app/`, reference `app/docs/FEATURES.md`) against the Spliter Web repository root (React + TypeScript PWA).
 Method: read FEATURES.md end to end, then inspected the web source screen by screen. Items marked **(verify)** were judged from code structure and must be confirmed in a browser before being treated as a confirmed gap.
 
 Legend: ✅ equivalent · 🟡 present but weaker than the app · ❌ missing · 🌐 intentionally different on the web (browser cannot do it).

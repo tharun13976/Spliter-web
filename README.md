@@ -1,6 +1,6 @@
 # Spliter Web / PWA
 
-This directory contains the Spliter Web/PWA implementation and its verification tools.
+The repository root contains the Spliter Web/PWA implementation and its verification tools.
 
 ## Mission
 
@@ -59,7 +59,7 @@ Do not implement any legacy username, recovery code, admin reset code, userId+to
 
 ## Verification commands
 
-Run these commands from this `web/` directory:
+Run these commands from the repository root:
 
 ```bash
 node scripts/backend-mock.cjs

@@ -1,6 +1,6 @@
 /**
  * Invite tokens (SPL1-...) and invite codes. Same bytes as backend/test/invitetoken.js and InviteToken.kt.
- * Verified against docs/test-vectors/invitetoken.json. Adapted from web/docs/pwa/invite.ts (AGENT_BUILD_SPEC.md §2.3).
+ * Verified against docs/test-vectors/invitetoken.json. Adapted from needed/docs/pwa/invite.ts (AGENT_BUILD_SPEC.md §2.3).
  *
  * An invitation is made for one email address. The email carries the code (K7M2-QX9P) and a token that also holds the
  * backend address, so a person who installs the app can open the link or paste the token and land on the right sheet.

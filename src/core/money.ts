@@ -1,7 +1,7 @@
 /**
  * Money maths for the PWA: identical to SplitMath.kt / SettlementCalculator.kt and to the backend (`shares_`, `balancesFrom_`, `suggestions_`).
  * Everything is integer paise. Verified against docs/test-vectors/{splits,balances}.json by tests.
- * Adapted from web/docs/pwa/money.ts (AGENT_BUILD_SPEC.md §2.3). Keep calculation logic framework-free.
+ * Adapted from needed/docs/pwa/money.ts (AGENT_BUILD_SPEC.md §2.3). Keep calculation logic framework-free.
  */
 export type SplitType = 'EQUAL' | 'EXACT' | 'PERCENT' | 'SHARES';
 export interface TxnLike { paidBy: string; amountPaise: number; splitAmong: string[]; splitType: SplitType; splitValues: Record<string, number> }

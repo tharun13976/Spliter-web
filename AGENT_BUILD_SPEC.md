@@ -71,7 +71,7 @@ Do not add analytics, ads, hosted fonts, third-party scripts, trackers, cookie b
 ### 2.2 Required source layout
 
 ```text
-web/
+.
   index.html
   package.json
   vite.config.ts

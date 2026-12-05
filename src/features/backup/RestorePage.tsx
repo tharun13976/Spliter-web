@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { decryptBackup, type BackupFile } from '@/core/backup';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 export default function RestorePage() {
   const [file, setFile] = useState<globalThis.File | null>(null);
@@ -56,10 +57,10 @@ export default function RestorePage() {
         <h2>Memberships</h2>
         <ul>
           {backup.memberships.map((m) => (
-            <li key={m.baseUrl + m.groupId}>{m.groupName} — {m.role}{m.personal ? ' (Ledger)' : ''}</li>
+            <li key={m.baseUrl + m.groupId}>{m.groupName} — {m.role}{m.personal && FEATURE_FLAGS.personalLedger ? ' (Ledger)' : ''}</li>
           ))}
         </ul>
-        <p>Sign in to each account above; your groups and Ledger will load fresh from each backend.</p>
+        <p>Sign in to each account above; {FEATURE_FLAGS.personalLedger ? 'your groups and Ledger will load fresh' : 'your groups will load fresh'} from each backend.</p>
       </main>
     );
   }

@@ -15,6 +15,7 @@ export function useSignOut() {
 
   return async function signOut() {
     if (!backendId) return;
+    if (!window.confirm('Sign out of Spliter?')) return;
     if (!isDemoBackend(backendId)) {
       try { await client.logout(); } catch { /* the local session is still removed */ }
     }

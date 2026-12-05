@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { BookOpen, House, LogOut, MoreHorizontal, Plus, UsersRound, type LucideIcon } from 'lucide-react';
+import { BookOpen, House, LogOut, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, UsersRound, type LucideIcon } from 'lucide-react';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
 import { useCurrentBackendStore } from '@/store/currentBackend';
 import { useSessionStore } from '@/store/session';
@@ -32,6 +32,8 @@ const NAV_ITEMS: NavItem[] = [
  * - mobile (<=767px): bottom navigation with safe-area padding
  * - desktop/tablet: left rail with the same labels, content column max 720px
  */
+const NAV_COLLAPSED_KEY = 'spliter.navCollapsed';
+
 export function AppShell({ optional = false }: { optional?: boolean }) {
   const backendId = useCurrentBackendStore((s) => s.backendId);
   const currentBackendHydrated = useCurrentBackendStore((s) => s.hydrated);
@@ -41,6 +43,13 @@ export function AppShell({ optional = false }: { optional?: boolean }) {
   const setCurrentBackend = useCurrentBackendStore((s) => s.set);
   const navigate = useNavigate();
   const signOut = useSignOut();
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(NAV_COLLAPSED_KEY) === '1'; } catch { return false; }
+  });
+  const toggleCollapsed = () => setCollapsed((c) => {
+    try { localStorage.setItem(NAV_COLLAPSED_KEY, c ? '0' : '1'); } catch { /* storage unavailable */ }
+    return !c;
+  });
 
   // AGENT_BUILD_SPEC.md §6.6: a session-ended signal invalidates only that backend's session and
   // sends the person to sign-in, without touching any other backend or route state.
@@ -59,7 +68,7 @@ export function AppShell({ optional = false }: { optional?: boolean }) {
   const demo = isDemoBackend(backendId);
 
   return (
-    <div className={demo ? 'app-shell app-shell--demo' : 'app-shell'}>
+    <div className={['app-shell', demo && 'app-shell--demo', collapsed && 'app-shell--collapsed'].filter(Boolean).join(' ')}>
       {demo && (
         <div role="status" className="app-shell__demo-banner">
           <span>Demo mode — nothing here is saved or sent anywhere.</span>
@@ -69,7 +78,7 @@ export function AppShell({ optional = false }: { optional?: boolean }) {
       <nav className="app-nav" aria-label="Primary">
         <Link to="/" className="app-nav__brand" aria-label="Spliter home">
           <span className="app-nav__brand-mark"><img className="brand-logo" src="/icons/logo.png" alt="" /></span>
-          <span>Spliter</span>
+          <span className="app-nav__label">Spliter</span>
         </Link>
         {NAV_ITEMS.map((item) => (
           <NavLink
@@ -86,12 +95,23 @@ export function AppShell({ optional = false }: { optional?: boolean }) {
             ) : (
               <item.icon className="app-nav__icon" size={20} strokeWidth={1.9} aria-hidden="true" />
             )}
-            <span>{item.label}</span>
+            <span className="app-nav__label">{item.label}</span>
           </NavLink>
         ))}
         <button type="button" className="app-nav__signout" onClick={signOut}>
           <LogOut size={20} strokeWidth={1.9} aria-hidden="true" />
-          <span>Sign out</span>
+          <span className="app-nav__label">Sign out</span>
+        </button>
+        <button
+          type="button"
+          className="app-nav__toggle"
+          onClick={toggleCollapsed}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <PanelLeftOpen size={20} strokeWidth={1.9} aria-hidden="true" /> : <PanelLeftClose size={20} strokeWidth={1.9} aria-hidden="true" />}
+          <span className="app-nav__label">Collapse</span>
         </button>
       </nav>
       <div className="app-shell__content">
